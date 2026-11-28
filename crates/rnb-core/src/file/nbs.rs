@@ -113,16 +113,30 @@ fn parse_notes(
     let mut tick: i16 = -1;
 
     loop {
-        match nbs_number(bytes, index)? {
+        match nbs_number::<i16>(bytes, index)? {
+            ..0 => return Err(LoadError::new(
+                    LoadErrorKind::NumberWasNegative,
+                    "Tick delta was negative"
+            )),
             0 => break,
-            val => tick += val,
+            val => tick = tick.checked_add(val).ok_or_else(|| LoadError::new(
+                    LoadErrorKind::NumberOutOfBounds,
+                    "Tick delta overflowed",
+            ))?,
         }
         let mut layer: i16 = -1;
         let mut tick_notes: Vec<(u32, Note)> = Vec::with_capacity(16);
         loop {
-            match nbs_number(bytes, index)? {
+            match nbs_number::<i16>(bytes, index)? {
+                ..0 => return Err(LoadError::new(
+                        LoadErrorKind::NumberWasNegative,
+                        "Layer delta was negative"
+                )),
                 0 => break,
-                val => layer += val,
+                val => layer = layer.checked_add(val).ok_or_else(|| LoadError::new(
+                        LoadErrorKind::NumberOutOfBounds,
+                        "Layer delta overflowed",
+                ))?,
             }
             let note: Note = NBSNote {
                 instrument: nbs_number(bytes, index)?,
@@ -132,9 +146,15 @@ fn parse_notes(
                 pitch: nbs_number(bytes, index)?,
             }
             .to_note(vanilla_instrument_count)?;
-            tick_notes.push((layer as u32, note));
+            tick_notes.push((u32::try_from(layer).map_err(|_| LoadError::new(
+                            LoadErrorKind::NumberWasNegative,
+                            "Somehow the layer ended up negative oop",
+            ))?, note));
         }
-        notes[tick as usize] = Some(Tick::from_vec(tick_notes));
+        notes[usize::try_from(tick).map_err(|_| LoadError::new(
+                LoadErrorKind::NumberWasNegative,
+                "Somehow the tick ended up negative oop",
+        ))?] = Some(Tick::from_vec(tick_notes));
     }
 
     Ok(NoteGrid::from(notes))
