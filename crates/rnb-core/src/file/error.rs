@@ -1,4 +1,4 @@
-use crate::numbers::NumberError;
+use crate::NumberError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadErrorKind {

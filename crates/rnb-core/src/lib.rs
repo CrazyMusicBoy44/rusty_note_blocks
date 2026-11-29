@@ -1,10 +1,9 @@
 mod file;
 mod grid;
 mod instrument;
-mod notes;
-mod numbers;
+mod note;
 mod song;
-pub(crate) mod vanilla_instruments;
+pub(crate) mod vanilla_instrument;
 
 pub use instrument::Instrument;
 pub use instrument::Instruments;
@@ -16,12 +15,12 @@ pub use file::LoadErrorKind;
 pub use file::LoadResult;
 pub use file::nbs;
 
-pub use notes::InstrumentIndex;
-pub use notes::Note;
-
-pub use numbers::ToUsize;
-pub use numbers::Volume;
-pub use numbers::Pitch;
+pub use note::InstrumentIndex;
+pub use note::Note;
+pub use note::ToUsize;
+pub use note::Volume;
+pub use note::Pitch;
+pub use note::NumberError;
 
 pub use song::Song;
 pub use song::SongMetadata;

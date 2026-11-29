@@ -1,4 +1,4 @@
-use crate::{InstrumentIndex, Note, vanilla_instruments::vanilla_instruments};
+use crate::{InstrumentIndex, Note, vanilla_instrument::vanilla_instruments};
 use std::borrow::Cow;
 
 #[derive(Clone, Debug)]
