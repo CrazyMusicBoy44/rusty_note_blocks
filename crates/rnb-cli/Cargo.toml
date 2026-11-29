@@ -1,0 +1,14 @@
+[package]
+name = "rnb-cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "rnb"
+path = "src/main.rs"

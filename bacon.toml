@@ -1,0 +1,9 @@
+default_job = "clippy-build"
+
+[jobs.clippy-build]
+command = [
+    "cmd",
+    "/C",
+    "cargo clippy --color always & cargo build --color always"
+]
+need_stdout = false
