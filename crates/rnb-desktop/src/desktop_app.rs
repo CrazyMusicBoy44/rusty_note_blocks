@@ -27,7 +27,7 @@ impl eframe::App for DesktopApp {
 
 pub fn run() -> eframe::Result {
     eframe::run_native(
-        "Rusted Note Blocks Desktop",
+        "Rusty Note Blocks Desktop",
         eframe::NativeOptions::default(),
         Box::new(|creation_context| {
             Ok(Box::new(
