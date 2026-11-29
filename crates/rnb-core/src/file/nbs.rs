@@ -54,7 +54,8 @@ fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments>
 }
 
 fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, i16, u8, i16)> {
-    if nbs_number::<i16>(bytes, index)? != 0 || !(4..=6).contains(&nbs_number::<i8>(bytes, index)?) {
+    if nbs_number::<i16>(bytes, index)? != 0 || !(4..=6).contains(&nbs_number::<i8>(bytes, index)?)
+    {
         return Err(LoadError::new(
             LoadErrorKind::Unsupported,
             "Only NBS version 4 through 6 is supported",
@@ -113,29 +114,35 @@ fn parse_notes(
 
     loop {
         match nbs_number::<i16>(bytes, index)? {
-            ..0 => return Err(LoadError::new(
+            ..0 => {
+                return Err(LoadError::new(
                     LoadErrorKind::NumberWasNegative,
-                    "Tick delta was negative"
-            )),
+                    "Tick delta was negative",
+                ));
+            }
             0 => break,
-            val => tick = tick.checked_add(val).ok_or_else(|| LoadError::new(
-                    LoadErrorKind::NumberOutOfBounds,
-                    "Tick delta overflowed",
-            ))?,
+            val => {
+                tick = tick.checked_add(val).ok_or_else(|| {
+                    LoadError::new(LoadErrorKind::NumberOutOfBounds, "Tick delta overflowed")
+                })?
+            }
         }
         let mut layer: i16 = -1;
         let mut tick_notes: Vec<(u32, Note)> = Vec::with_capacity(16);
         loop {
             match nbs_number::<i16>(bytes, index)? {
-                ..0 => return Err(LoadError::new(
+                ..0 => {
+                    return Err(LoadError::new(
                         LoadErrorKind::NumberWasNegative,
-                        "Layer delta was negative"
-                )),
+                        "Layer delta was negative",
+                    ));
+                }
                 0 => break,
-                val => layer = layer.checked_add(val).ok_or_else(|| LoadError::new(
-                        LoadErrorKind::NumberOutOfBounds,
-                        "Layer delta overflowed",
-                ))?,
+                val => {
+                    layer = layer.checked_add(val).ok_or_else(|| {
+                        LoadError::new(LoadErrorKind::NumberOutOfBounds, "Layer delta overflowed")
+                    })?
+                }
             }
             let note: Note = NBSNote {
                 instrument: nbs_number(bytes, index)?,
@@ -145,16 +152,23 @@ fn parse_notes(
                 pitch: nbs_number(bytes, index)?,
             }
             .to_note(vanilla_instrument_count)?;
-            tick_notes.push((u32::try_from(layer).map_err(|_| LoadError::new(
-                            LoadErrorKind::NumberWasNegative,
-                            "Somehow the layer ended up negative oop",
-            ))?, note));
+            tick_notes.push((
+                u32::try_from(layer).map_err(|_| {
+                    LoadError::new(
+                        LoadErrorKind::NumberWasNegative,
+                        "Somehow the layer ended up negative oop",
+                    )
+                })?,
+                note,
+            ));
         }
 
-        let safe_tick: usize = tick.try_into().map_err(|_| LoadError::new(
+        let safe_tick: usize = tick.try_into().map_err(|_| {
+            LoadError::new(
                 LoadErrorKind::NumberWasNegative,
                 "Somehow the tick ended up negative oop",
-        ))?;
+            )
+        })?;
         *notes.get_mut(safe_tick).ok_or_else(|| LoadError::new(
                 LoadErrorKind::NumberOutOfBounds,
                 "Either the song length wasn't properly set in the file or its corrupted (or like anything it might be a bug)"
