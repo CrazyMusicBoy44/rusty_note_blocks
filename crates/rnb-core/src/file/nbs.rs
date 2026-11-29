@@ -54,8 +54,7 @@ fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments>
 }
 
 fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, i16, u8, i16)> {
-    if nbs_number::<i16>(bytes, index)? != 0 || !(4..=6).contains(&nbs_number::<i8>(bytes, index)?)
-    {
+    if nbs_number::<i16>(bytes, index)? != 0 || !(4..=6).contains(&nbs_number::<i8>(bytes, index)?) {
         return Err(LoadError::new(
             LoadErrorKind::Unsupported,
             "Only NBS version 4 through 6 is supported",
@@ -151,10 +150,15 @@ fn parse_notes(
                             "Somehow the layer ended up negative oop",
             ))?, note));
         }
-        notes[usize::try_from(tick).map_err(|_| LoadError::new(
+
+        let safe_tick: usize = tick.try_into().map_err(|_| LoadError::new(
                 LoadErrorKind::NumberWasNegative,
                 "Somehow the tick ended up negative oop",
-        ))?] = Some(Tick::from_vec(tick_notes));
+        ))?;
+        *notes.get_mut(safe_tick).ok_or_else(|| LoadError::new(
+                LoadErrorKind::NumberOutOfBounds,
+                "Either the song length wasn't properly set in the file or its corrupted (or like anything it might be a bug)"
+            ))? = Some(Tick::from_vec(tick_notes));
     }
 
     Ok(NoteGrid::from(notes))
