@@ -1,5 +1,13 @@
 use std::{error::Error, fmt::{self, Display}, num::NonZeroU16};
 
+#[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
+pub struct Note {
+    pub instrument_index: InstrumentIndex,
+    pub volume: Volume,
+    pub pitch: Pitch,
+    pub pan: i8, // -100 to 100
+}
+
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy, Hash)]
 pub enum InstrumentIndex {
     Vanilla { index: NonZeroU16 },
@@ -195,12 +203,4 @@ impl ToUsize for u32 {
     fn to_usize(self) -> usize {
         self as usize
     }
-}
-
-#[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
-pub struct Note {
-    pub instrument_index: InstrumentIndex,
-    pub volume: Volume,
-    pub pitch: Pitch,
-    pub pan: i8, // -100 to 100
 }
