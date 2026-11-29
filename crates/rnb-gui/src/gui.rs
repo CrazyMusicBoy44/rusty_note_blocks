@@ -1,10 +1,10 @@
-use crate::RNBPlatform;
+use crate::Platform;
 use rnb_audio::Mixer;
 use rnb_core::{GridPoint, GridRect, InstrumentIndex, Instruments, Note, Song};
 use std::collections::HashMap;
 
 #[derive()]
-pub struct RNBGui<P: RNBPlatform> {
+pub struct Gui<P: Platform> {
     scene_rect: egui::Rect,
     // scene_rect_bounds: egui::Rect,
     song: Song,
@@ -13,7 +13,7 @@ pub struct RNBGui<P: RNBPlatform> {
     _mixer: Option<Mixer>,
 }
 
-impl<P: RNBPlatform> RNBGui<P> {
+impl<P: Platform> Gui<P> {
     #[must_use]
     pub fn new(_ctx: &egui::Context, song: Song) -> Self {
         Self {

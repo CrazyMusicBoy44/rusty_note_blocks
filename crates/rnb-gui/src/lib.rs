@@ -1,8 +1,8 @@
 mod gui;
-pub use gui::RNBGui;
+pub use gui::Gui;
 
 mod audio;
 pub use audio::AudioSession;
 
 mod platform;
-pub use platform::RNBPlatform;
+pub use platform::Platform;

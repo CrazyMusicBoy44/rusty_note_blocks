@@ -1,12 +1,12 @@
 use crate::platform::DesktopPlatform;
 use rnb_core::nbs::load_from_bytes;
-use rnb_gui::RNBGui;
+use rnb_gui::Gui;
 
-pub struct RNBDesktopApp {
-    app_ui: RNBGui<DesktopPlatform>,
+pub struct DesktopApp {
+    app_ui: Gui<DesktopPlatform>,
 }
 
-impl RNBDesktopApp {
+impl DesktopApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Option<Self> {
         let file = rfd::FileDialog::new()
             .pick_file()
@@ -14,12 +14,12 @@ impl RNBDesktopApp {
         let song_bytes = load_from_bytes(&file?).ok()?;
 
         Some(Self {
-            app_ui: RNBGui::new(&cc.egui_ctx, song_bytes),
+            app_ui: Gui::new(&cc.egui_ctx, song_bytes),
         })
     }
 }
 
-impl eframe::App for RNBDesktopApp {
+impl eframe::App for DesktopApp {
     fn ui(&mut self, ui: &mut eframe::egui::Ui, _frame: &mut eframe::Frame) {
         self.app_ui.show(ui, DesktopPlatform {});
     }
@@ -31,7 +31,7 @@ pub fn run() -> eframe::Result {
         eframe::NativeOptions::default(),
         Box::new(|creation_context| {
             Ok(Box::new(
-                RNBDesktopApp::new(creation_context).expect("did not recieve a valid song"),
+                DesktopApp::new(creation_context).expect("did not recieve a valid song"),
             ))
         }),
     )

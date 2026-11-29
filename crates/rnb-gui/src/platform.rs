@@ -2,7 +2,7 @@ use rnb_core::Song;
 
 use crate::AudioSession;
 
-pub trait RNBPlatform {
+pub trait Platform {
     type AudioSession: AudioSession;
 
     fn create_audio_session(&self, song: &Song) -> Self::AudioSession;
