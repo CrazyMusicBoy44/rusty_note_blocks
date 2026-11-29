@@ -1,6 +1,6 @@
 use crate::{
     Instrument, InstrumentIndex, Instruments, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid,
-    Pitch, RawImage, RawSample, Song, SongMetadata, Tick, Volume,
+    Pitch, RawImage, RawSound, Song, SongMetadata, Tick, Volume,
 };
 use std::num::NonZeroU16;
 
@@ -45,7 +45,7 @@ fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments>
             name: custom_instrument_name,
             pitch_center: f32::from(custom_instrument_key),
             raw_image: RawImage::default(),
-            raw_sample: RawSample::default(),
+            raw_sound: RawSound::default(),
         };
         custom_instruments.push(custom_instrument);
     }

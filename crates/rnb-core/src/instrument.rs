@@ -6,7 +6,7 @@ pub struct Instrument {
     pub name: String,
     pub pitch_center: f32,
     pub raw_image: RawImage,
-    pub raw_sample: RawSample,
+    pub raw_sound: RawSound,
 }
 
 #[derive(Clone, Debug)]
@@ -38,21 +38,21 @@ impl From<&'static [u8]> for RawImage {
 }
 
 #[derive(Clone, Debug, Default)]
-pub struct RawSample {
-    raw_sample: Cow<'static, [u8]>,
+pub struct RawSound {
+    raw_sound: Cow<'static, [u8]>,
 }
 
-impl RawSample {
+impl RawSound {
     #[must_use]
     pub fn as_byte_ref(&self) -> &[u8] {
-        &self.raw_sample
+        &self.raw_sound
     }
 }
 
-impl From<&'static [u8]> for RawSample {
+impl From<&'static [u8]> for RawSound {
     fn from(value: &'static [u8]) -> Self {
         Self {
-            raw_sample: Cow::from(value),
+            raw_sound: Cow::from(value),
         }
     }
 }

@@ -8,7 +8,7 @@ pub(crate) mod vanilla_instrument;
 pub use instrument::Instrument;
 pub use instrument::Instruments;
 pub use instrument::RawImage;
-pub use instrument::RawSample;
+pub use instrument::RawSound;
 
 pub use file::LoadError;
 pub use file::LoadErrorKind;

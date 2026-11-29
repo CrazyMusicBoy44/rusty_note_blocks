@@ -3,18 +3,18 @@ use std::collections::HashMap;
 use rnb_core::{InstrumentIndex, Note, Song};
 
 pub struct Mixer {
-    sample_cache: SampleCache,
+    sound_cache: SoundCache,
 }
 
 impl Mixer {
     #[must_use]
     pub fn new() -> Self {
         Self {
-            sample_cache: SampleCache::default(),
+            sound_cache: SoundCache::default(),
         }
     }
-    pub fn get_sample_from_note(&mut self, note: &Note, song: &Song) -> Option<()> {
-        self.sample_cache.get_sample_from_note(note, song)
+    pub fn get_sound_from_note(&mut self, note: &Note, song: &Song) -> Option<()> {
+        self.sound_cache.get_sound_from_note(note, song)
     }
 }
 
@@ -25,26 +25,26 @@ impl Default for Mixer {
 }
 
 #[derive(Default)]
-struct SampleCache {
-    samples: HashMap<InstrumentIndex, ()>,
+struct SoundCache {
+    sounds: HashMap<InstrumentIndex, ()>,
 }
 
-impl SampleCache {
-    fn get_sample_from_note(&mut self, note: &Note, song: &Song) -> Option<()> {
-        self.get_sample(note.instrument_index, song)
+impl SoundCache {
+    fn get_sound_from_note(&mut self, note: &Note, song: &Song) -> Option<()> {
+        self.get_sound(note.instrument_index, song)
     }
 
-    fn get_sample(&mut self, instrument_index: InstrumentIndex, song: &Song) -> Option<()> {
-        if let Some(sample) = self.samples.get(&instrument_index) {
+    fn get_sound(&mut self, instrument_index: InstrumentIndex, song: &Song) -> Option<()> {
+        if let Some(sound) = self.sounds.get(&instrument_index) {
             return {
-                let _: () = *sample;
+                let _: () = *sound;
                 Some(())
             };
         }
         if let Some(_instrument) = song.instruments.get_instrument(instrument_index) {
-            let sample = ();
-            self.samples.insert(instrument_index, sample);
-            return Some(sample);
+            let sound = ();
+            self.sounds.insert(instrument_index, sound);
+            return Some(sound);
         }
         None
     }
