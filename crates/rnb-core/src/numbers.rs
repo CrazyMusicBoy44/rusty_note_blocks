@@ -82,8 +82,20 @@ impl U0F16 {
         f32::from(self.0) / 65536.0
     }
 
-    pub const fn from_nbs_velocity(velocity: i8) -> Self {
-        Self(((velocity as u32 * 65535) / 100) as u16)
+    /// Returns a [`U0F16`] that represents the velocity given in the format that nbs uses
+    ///
+    /// # Errors
+    /// Returns [`NumberError::WasNegative`]
+    pub fn from_nbs_velocity(velocity: i8) -> Result<Self, NumberError> {
+        let unsigned_velocity: u8 = velocity.try_into().map_err(|_| NumberError::WasNegative)?;
+
+        if unsigned_velocity > 100 {
+            return Err(NumberError::OutOfBounds);
+        }
+
+        let scaled = (u32::from(unsigned_velocity).saturating_mul(u16::MAX.into())) / 100;
+
+        Ok(Self(scaled.try_into().map_err(|_| NumberError::OutOfBounds)?))
     }
 
     /// returns the nbs velocity value (i8) from a [`U8F8`]
