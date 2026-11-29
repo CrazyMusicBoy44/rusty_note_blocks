@@ -124,7 +124,7 @@ fn parse_notes(
             val => {
                 tick = tick.checked_add(val).ok_or_else(|| {
                     LoadError::new(LoadErrorKind::NumberOutOfBounds, "Tick delta overflowed")
-                })?
+                })?;
             }
         }
         let mut layer: i16 = -1;
@@ -141,7 +141,7 @@ fn parse_notes(
                 val => {
                     layer = layer.checked_add(val).ok_or_else(|| {
                         LoadError::new(LoadErrorKind::NumberOutOfBounds, "Layer delta overflowed")
-                    })?
+                    })?;
                 }
             }
             let note: Note = NBSNote {
