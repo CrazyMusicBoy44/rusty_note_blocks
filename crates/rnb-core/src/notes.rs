@@ -1,4 +1,4 @@
-use crate::{U0F16, U8F8};
+use crate::{Volume, Pitch};
 use std::num::NonZeroU16;
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy, Hash)]
@@ -26,7 +26,7 @@ impl Default for InstrumentIndex {
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct Note {
     pub instrument_index: InstrumentIndex,
-    pub volume: U0F16,
-    pub pitch: U8F8,
+    pub volume: Volume,
+    pub pitch: Pitch,
     pub pan: i8, // -100 to 100
 }

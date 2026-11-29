@@ -1,6 +1,6 @@
 use crate::{
     Instrument, InstrumentIndex, Instruments, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid,
-    RawImage, RawSample, Song, SongMetadata, Tick, U0F16, U8F8,
+    RawImage, RawSample, Song, SongMetadata, Tick, Volume, Pitch,
 };
 use std::num::NonZeroU16;
 
@@ -218,8 +218,8 @@ impl NBSNote {
 
         Ok(Note {
             instrument_index,
-            volume: U0F16::from_nbs_velocity(self.velocity)?,
-            pitch: U8F8::from_nbs_key_and_pitch(self.key, self.pitch)?,
+            volume: Volume::from_nbs_velocity(self.velocity)?,
+            pitch: Pitch::from_nbs_key_and_pitch(self.key, self.pitch)?,
             pan: self.pan.wrapping_sub(100).cast_signed(),
         })
     }

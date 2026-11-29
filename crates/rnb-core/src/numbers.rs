@@ -5,9 +5,9 @@ use std::{
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[must_use]
-pub struct U8F8(pub u16);
+pub struct Pitch(pub u16);
 
-impl U8F8 {
+impl Pitch {
     #[must_use]
     pub fn to_f32(&self) -> f32 {
         f32::from(self.0) / 256.0
@@ -37,19 +37,19 @@ impl U8F8 {
     pub const MIN: Self = Self(u16::MIN);
 }
 
-impl fmt::Debug for U8F8 {
+impl fmt::Debug for Pitch {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{:.2}", self.to_f32())
     }
 }
 
-impl From<u8> for U8F8 {
+impl From<u8> for Pitch {
     fn from(n: u8) -> Self {
         Self(u16::from(n) * 256)
     }
 }
 
-impl TryFrom<f32> for U8F8 {
+impl TryFrom<f32> for Pitch {
     type Error = NumberError;
 
     fn try_from(value: f32) -> Result<Self, Self::Error> {
@@ -74,9 +74,9 @@ impl TryFrom<f32> for U8F8 {
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[must_use]
-pub struct U0F16(pub u16);
+pub struct Volume(pub u16);
 
-impl U0F16 {
+impl Volume {
     #[must_use]
     pub fn to_f32(&self) -> f32 {
         f32::from(self.0) / 65536.0
@@ -111,13 +111,13 @@ impl U0F16 {
     pub const MIN: Self = Self(u16::MIN);
 }
 
-impl fmt::Debug for U0F16 {
+impl fmt::Debug for Volume {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{:.2}", self.to_f32())
     }
 }
 
-impl TryFrom<f32> for U0F16 {
+impl TryFrom<f32> for Volume {
     type Error = NumberError;
 
     fn try_from(value: f32) -> Result<Self, Self::Error> {
