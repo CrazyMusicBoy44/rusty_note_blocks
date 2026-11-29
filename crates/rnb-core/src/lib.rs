@@ -17,10 +17,10 @@ pub use file::nbs;
 
 pub use note::InstrumentIndex;
 pub use note::Note;
+pub use note::NumberError;
+pub use note::Pitch;
 pub use note::ToUsize;
 pub use note::Volume;
-pub use note::Pitch;
-pub use note::NumberError;
 
 pub use song::Song;
 pub use song::SongMetadata;

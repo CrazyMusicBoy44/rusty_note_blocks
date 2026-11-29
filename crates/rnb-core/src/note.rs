@@ -1,4 +1,8 @@
-use std::{error::Error, fmt::{self, Display}, num::NonZeroU16};
+use std::{
+    error::Error,
+    fmt::{self, Display},
+    num::NonZeroU16,
+};
 
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct Note {
@@ -122,7 +126,9 @@ impl Volume {
 
         let scaled = (u32::from(unsigned_velocity).saturating_mul(u16::MAX.into())) / 100;
 
-        Ok(Self(scaled.try_into().map_err(|_| NumberError::OutOfBounds)?))
+        Ok(Self(
+            scaled.try_into().map_err(|_| NumberError::OutOfBounds)?,
+        ))
     }
 
     /// returns the nbs velocity value (i8) from a [`U8F8`]

@@ -1,6 +1,6 @@
 use crate::{
     Instrument, InstrumentIndex, Instruments, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid,
-    RawImage, RawSample, Song, SongMetadata, Tick, Volume, Pitch,
+    Pitch, RawImage, RawSample, Song, SongMetadata, Tick, Volume,
 };
 use std::num::NonZeroU16;
 
