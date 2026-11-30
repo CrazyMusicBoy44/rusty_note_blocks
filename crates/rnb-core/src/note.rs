@@ -7,8 +7,8 @@ use std::{
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct Note {
     pub instrument_index: InstrumentIndex,
-    pub volume: Volume,
     pub pitch: Pitch,
+    pub volume: Volume,
     pub pan: i8, // -100 to 100
 }
 
