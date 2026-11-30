@@ -1,5 +1,5 @@
 use crate::{InstrumentIndex, Note, vanilla_instrument::vanilla_instruments};
-use std::borrow::Cow;
+use std::{borrow::Cow, num::NonZeroU16};
 
 #[derive(Clone, Debug)]
 pub struct Instrument {
@@ -103,5 +103,20 @@ impl Instruments {
     #[must_use]
     pub fn get_instrument_from_note(&self, note: Note) -> Option<Instrument> {
         self.get_instrument(note.instrument_index)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (InstrumentIndex, &Instrument)> {
+        let indices = (1..=u16::MAX).filter_map(NonZeroU16::new);
+
+        let vanilla_iter = indices
+            .clone()
+            .zip(&self.vanilla_instruments)
+            .map(|(index, v)| (InstrumentIndex::Vanilla { index }, v));
+
+        let custom_iter = indices
+            .zip(&self.custom_instruments)
+            .map(|(index, v)| (InstrumentIndex::Custom { index }, v));
+
+        vanilla_iter.chain(custom_iter)
     }
 }
