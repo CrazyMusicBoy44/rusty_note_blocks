@@ -34,10 +34,10 @@ impl<P: Platform> Gui<P> {
                 .drag_pan_buttons(egui::DragPanButtons::empty())
                 .show(ui, &mut self.scene_rect, |ui| {
                     let clip_rect = ui.clip_rect();
-                    let start_tick = clip_rect.min.x.max(0.0).floor().to_u32();
-                    let end_tick = clip_rect.max.x.ceil().to_u32();
-                    let start_layer = clip_rect.min.y.max(0.0).floor().to_u32();
-                    let end_layer = clip_rect.max.y.ceil().to_u32();
+                    let start_tick = clip_rect.min.x.max(0.0).floor().round_to_u32();
+                    let end_tick = clip_rect.max.x.ceil().round_to_u32();
+                    let start_layer = clip_rect.min.y.max(0.0).floor().round_to_u32();
+                    let end_layer = clip_rect.max.y.ceil().round_to_u32();
 
                     for (point, note) in self.song.notes.notes_between(GridRect::from_points(
                         (start_tick, start_layer).into(),
@@ -127,13 +127,13 @@ fn png_bytes_to_color_image(png_bytes: &[u8]) -> Result<egui::ColorImage, image:
     ))
 }
 
-trait ToU32 {
-    fn to_u32(&self) -> u32;
+trait RoundToU32 {
+    fn round_to_u32(&self) -> u32;
 }
 
-impl ToU32 for f32 {
+impl RoundToU32 for f32 {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::as_conversions)]
-    fn to_u32(&self) -> u32 {
+    fn round_to_u32(&self) -> u32 {
         self.round() as u32
     }
 }
