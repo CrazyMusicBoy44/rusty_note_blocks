@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
+hound = "3.5.1"
 rnb-audio = { version = "0.1.0", path = "../rnb-audio" }
 rnb-core = { version = "0.1.0", path = "../rnb-core" }
 
