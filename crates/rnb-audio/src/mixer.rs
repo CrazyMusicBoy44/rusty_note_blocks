@@ -1,14 +1,6 @@
 use std::{collections::HashMap, io::Cursor, num::NonZeroU32};
 
-use rnb_core::{InstrumentIndex, Instruments, Note, Song};
-use symphonia::{
-    core::{
-        errors::Error,
-        formats::{FormatOptions, FormatReader, TrackType},
-        io::{MediaSourceStream, MediaSourceStreamOptions},
-    },
-    default::formats::OggReader,
-};
+use rnb_core::{InstrumentIndex, Instruments};
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
