@@ -27,14 +27,17 @@ impl InstrumentIndex {
 
     #[must_use]
     pub fn vanilla(index: u16) -> Self {
-        Self::Vanilla { index: NonZeroU16::new(index.saturating_add(1)).unwrap_or(NonZeroU16::MIN) }
+        Self::Vanilla {
+            index: NonZeroU16::new(index.saturating_add(1)).unwrap_or(NonZeroU16::MIN),
+        }
     }
 
     #[must_use]
     pub fn custom(index: u16) -> Self {
-        Self::Custom { index: NonZeroU16::new(index.saturating_add(1)).unwrap_or(NonZeroU16::MIN) }
+        Self::Custom {
+            index: NonZeroU16::new(index.saturating_add(1)).unwrap_or(NonZeroU16::MIN),
+        }
     }
-
 }
 
 impl Default for InstrumentIndex {

@@ -1,4 +1,8 @@
-use std::{collections::HashMap, io::Cursor, num::{NonZeroU16, NonZeroU32}};
+use std::{
+    collections::HashMap,
+    io::Cursor,
+    num::{NonZeroU16, NonZeroU32},
+};
 
 use rnb_core::{InstrumentIndex, Instruments, Song};
 use symphonium::{DecodeConfig, error::LoadError};
@@ -10,15 +14,26 @@ pub struct Mixer {
 impl Mixer {
     #[must_use]
     pub fn new(song: &Song) -> Self {
-        Self { sound_cache: SoundCache::new(&song.instruments) }
+        Self {
+            sound_cache: SoundCache::new(&song.instruments),
+        }
     }
 
     pub fn fill_samples_at_offset(&self, offset: u64, samples: &mut [f32]) {
-        let sound = self.sound_cache.sounds.get(&InstrumentIndex::Vanilla { index: NonZeroU16::MIN }).map_or_default(Vec::as_slice);
+        let sound = self
+            .sound_cache
+            .sounds
+            .get(&InstrumentIndex::Vanilla {
+                index: NonZeroU16::MIN,
+            })
+            .map_or_default(Vec::as_slice);
         let offset = usize::try_from(offset).unwrap_or(usize::MAX);
 
         for (i, sample) in samples.iter_mut().enumerate() {
-            *sample = sound.get(i.saturating_add(offset)).copied().unwrap_or_default();
+            *sample = sound
+                .get(i.saturating_add(offset))
+                .copied()
+                .unwrap_or_default();
         }
     }
 }
