@@ -1,6 +1,6 @@
 use crate::Platform;
 use rnb_audio::Mixer;
-use rnb_core::{GridPoint, GridRect, InstrumentIndex, Instruments, Note, Song};
+use rnb_core::{GridPoint, GridRect, InstrumentIndex, Instruments, Note, Song, ToUsize};
 use std::collections::HashMap;
 
 #[derive()]
@@ -117,7 +117,7 @@ impl TextureCache {
 
 fn png_bytes_to_color_image(png_bytes: &[u8]) -> Result<egui::ColorImage, image::ImageError> {
     let image = image::load_from_memory_with_format(png_bytes, image::ImageFormat::Png)?;
-    let size = [image.width() as usize, image.height() as usize];
+    let size = [image.width().to_usize(), image.height().to_usize()];
     let image_buffer = image.to_rgba8();
     let pixels = image_buffer.as_flat_samples();
 
