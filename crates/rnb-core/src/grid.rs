@@ -35,6 +35,20 @@ impl NoteGrid {
         }
         note_list
     }
+
+    pub fn iter(&self) -> impl Iterator<Item = (GridPoint, Note)> {
+        self.notes
+            .iter()
+            .enumerate()
+            .filter_map(|(x, maybe_tick)| {
+                maybe_tick.as_ref().map(|tick| (x.try_into().unwrap_or(u32::MAX), tick))
+            })
+            .flat_map(|(x, tick)| {
+                tick.notes
+                    .iter()
+                    .map(move |&(y, note)| (GridPoint::from((x, y)), note))
+            })
+    }
 }
 
 impl From<Vec<Option<Tick>>> for NoteGrid {
