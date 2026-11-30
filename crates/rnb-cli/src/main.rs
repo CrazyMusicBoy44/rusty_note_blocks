@@ -16,13 +16,9 @@ struct Cli {
     action: Action,
 }
 
-
 #[derive(Subcommand)]
 enum Action {
-    Render {
-        file: PathBuf,
-    },
+    Render { file: PathBuf },
 }
 
-fn render_file(file: PathBuf) {
-}
+fn render_file(file: PathBuf) {}
