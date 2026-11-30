@@ -187,6 +187,7 @@ impl TryFrom<f32> for Volume {
     }
 }
 
+#[derive(Debug, Default, Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
 pub struct Pan(i8);
 
 impl Pan {
