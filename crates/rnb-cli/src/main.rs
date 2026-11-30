@@ -1,12 +1,12 @@
-use std::path::PathBuf;
-
+use std::{fs, path::PathBuf};
+use anyhow::{Context, Error};
 use clap::{Parser, Subcommand};
 
-fn main() {
+fn main() -> Result<(), Error> {
     let cli = Cli::parse();
 
     match cli.action {
-        Action::Render { file } => render_file(file),
+        Action::Render { file } => render_file(&file),
     }
 }
 
@@ -21,4 +21,9 @@ enum Action {
     Render { file: PathBuf },
 }
 
-fn render_file(file: PathBuf) {}
+fn render_file(file: &PathBuf) -> Result<(), Error> {
+    let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
+    let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
+    println!("Song name is \"{}\"", song.metadata.name);
+    Ok(())
+}
