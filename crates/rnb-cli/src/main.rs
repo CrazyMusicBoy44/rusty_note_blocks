@@ -1,6 +1,6 @@
-use std::{fs, path::PathBuf};
 use anyhow::{Context, Error};
 use clap::{Parser, Subcommand};
+use std::{fs, path::PathBuf};
 
 fn main() -> Result<(), Error> {
     let cli = Cli::parse();
