@@ -4,7 +4,7 @@ use std::{
     num::{NonZeroU16, NonZeroU32},
 };
 
-use rnb_core::{InstrumentIndex, Instruments, Note, Pitch, Song, Volume};
+use rnb_core::{InstrumentIndex, Instruments, Note, Pan, Pitch, Song, Volume};
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
@@ -84,7 +84,7 @@ struct NoteEvent {
     instrument_index: InstrumentIndex,
     pitch: Pitch,
     volume: Volume,
-    pan: i8,
+    pan: Pan,
 }
 
 impl From<Note> for NoteEvent {

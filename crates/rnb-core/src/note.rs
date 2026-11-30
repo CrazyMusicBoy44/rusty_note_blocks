@@ -9,7 +9,7 @@ pub struct Note {
     pub instrument_index: InstrumentIndex,
     pub pitch: Pitch,
     pub volume: Volume,
-    pub pan: i8, // -100 to 100
+    pub pan: Pan,
 }
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy, Hash)]
