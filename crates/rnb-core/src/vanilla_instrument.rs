@@ -9,7 +9,7 @@ macro_rules! include_vanilla_instrument {
                 &include_bytes!(concat!("../../../assets/textures/vanilla/", $file, ".png"))[..],
             ),
             raw_sound: RawSound::from(
-                &include_bytes!(concat!("../../../assets/samples/vanilla/", $file, ".ogg"))[..],
+                &include_bytes!(concat!("../../../assets/sounds/vanilla/", $file, ".ogg"))[..],
             ),
         }
     };
