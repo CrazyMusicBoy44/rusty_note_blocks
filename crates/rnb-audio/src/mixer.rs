@@ -1,16 +1,21 @@
 use std::{collections::HashMap, io::Cursor, num::NonZeroU32};
 
 use rnb_core::{InstrumentIndex, Instruments, Note, Song};
-use symphonia::{core::{errors::Error, formats::{FormatOptions, FormatReader, TrackType}, io::{MediaSourceStream, MediaSourceStreamOptions}}, default::formats::OggReader};
+use symphonia::{
+    core::{
+        errors::Error,
+        formats::{FormatOptions, FormatReader, TrackType},
+        io::{MediaSourceStream, MediaSourceStreamOptions},
+    },
+    default::formats::OggReader,
+};
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
     sound_cache: SoundCache,
 }
 
-impl Mixer {
-
-}
+impl Mixer {}
 
 #[derive(Default)]
 pub struct SoundCache {
@@ -22,19 +27,34 @@ impl SoundCache {
     pub fn new(instruments: &Instruments) -> Self {
         let mut sounds = HashMap::new();
         for (index, instrument) in instruments.iter() {
-            sounds.insert(index, decode_audio(instrument.raw_sound.as_byte_ref()).map_err(|err| println!("{err} for sound {}", instrument.name)).unwrap_or_default());
-        };
+            sounds.insert(
+                index,
+                decode_audio(instrument.raw_sound.as_byte_ref())
+                    .map_err(|err| println!("{err} for sound {}", instrument.name))
+                    .unwrap_or_default(),
+            );
+        }
 
         Self { sounds }
     }
-} 
+}
 
 fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
     let cursor = Cursor::new(data.to_vec());
 
     let probed = symphonium::probe_from_source(Box::new(cursor), None, None)?;
 
-    let audio = symphonium::decode_f32(probed, &DecodeConfig::default(), NonZeroU32::new(48000), None, None)?;
+    let audio = symphonium::decode_f32(
+        probed,
+        &DecodeConfig::default(),
+        NonZeroU32::new(48000),
+        None,
+        None,
+    )?;
 
-    audio.data.into_iter().next().ok_or(LoadError::NoAudioChannelsFound)
+    audio
+        .data
+        .into_iter()
+        .next()
+        .ok_or(LoadError::NoAudioChannelsFound)
 }
