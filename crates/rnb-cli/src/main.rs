@@ -30,13 +30,16 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     let mixer = Mixer::new(&song);
     let new_file = file.with_extension("wav");
 
-    let mut writer = WavWriter::create(new_file, WAV_SPEC).with_context(|| "Couldn't write file")?;
+    let mut writer =
+        WavWriter::create(new_file, WAV_SPEC).with_context(|| "Couldn't write file")?;
 
     let mut samples: Vec<f32> = vec![0.0; 48000];
     mixer.fill_samples_at_offset(0, samples.as_mut_slice());
 
     for (i, sample) in samples.iter().enumerate() {
-        writer.write_sample(sample.to_i16_sample()).with_context(|| format!("Sample {i} failed to write"))?;
+        writer
+            .write_sample(sample.to_i16_sample())
+            .with_context(|| format!("Sample {i} failed to write"))?;
     }
 
     println!("Successfully wrote file");

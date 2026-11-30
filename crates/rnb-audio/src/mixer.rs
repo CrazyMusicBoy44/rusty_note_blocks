@@ -89,6 +89,11 @@ struct NoteEvent {
 
 impl From<Note> for NoteEvent {
     fn from(value: Note) -> Self {
-        Self { instrument_index: value.instrument_index, pitch: value.pitch, volume: value.volume, pan: value.pan }
+        Self {
+            instrument_index: value.instrument_index,
+            pitch: value.pitch,
+            volume: value.volume,
+            pan: value.pan,
+        }
     }
 }
