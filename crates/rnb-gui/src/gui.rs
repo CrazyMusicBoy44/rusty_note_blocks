@@ -137,3 +137,14 @@ impl RoundToU32 for f32 {
         self.round() as u32
     }
 }
+
+trait LossyToF32 {
+    fn lossy_to_f32(&self) -> f32;
+}
+
+impl LossyToF32 for u32 {
+    #[allow(clippy::cast_precision_loss, clippy::as_conversions)]
+    fn lossy_to_f32(&self) -> f32 {
+        *self as f32
+    }
+}
