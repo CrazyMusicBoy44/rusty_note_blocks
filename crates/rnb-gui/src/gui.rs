@@ -67,7 +67,10 @@ impl<P: Platform> Gui<P> {
                 ui,
                 egui::Rect::from_min_max(
                     egui::pos2(point.x.lossy_to_f32(), point.y.lossy_to_f32()),
-                    egui::pos2((point.x.saturating_add(1)).lossy_to_f32(), (point.y.saturating_add(1)).lossy_to_f32()),
+                    egui::pos2(
+                        (point.x.saturating_add(1)).lossy_to_f32(),
+                        (point.y.saturating_add(1)).lossy_to_f32(),
+                    ),
                 ),
             );
         }
@@ -132,7 +135,11 @@ trait RoundToU32 {
 }
 
 impl RoundToU32 for f32 {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::as_conversions)]
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::as_conversions
+    )]
     fn round_to_u32(&self) -> u32 {
         self.round() as u32
     }
