@@ -22,14 +22,14 @@ impl SoundCache {
     pub fn new(instruments: &Instruments) -> Self {
         let mut sounds = HashMap::new();
         for (index, instrument) in instruments.iter() {
-            sounds.insert(index, decode_ogg_vorbis(instrument.raw_sound.as_byte_ref()).map_err(|err| println!("{err} for sound {}", instrument.name)).unwrap_or_default());
+            sounds.insert(index, decode_audio(instrument.raw_sound.as_byte_ref()).map_err(|err| println!("{err} for sound {}", instrument.name)).unwrap_or_default());
         };
 
         Self { sounds }
     }
 } 
 
-fn decode_ogg_vorbis(data: &[u8]) -> Result<Vec<f32>, LoadError> {
+fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
     let cursor = Cursor::new(data.to_vec());
 
     let probed = symphonium::probe_from_source(Box::new(cursor), None, None)?;
