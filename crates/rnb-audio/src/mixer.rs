@@ -4,7 +4,7 @@ use std::{
     num::{NonZeroU16, NonZeroU32},
 };
 
-use rnb_core::{InstrumentIndex, Instruments, Song};
+use rnb_core::{InstrumentIndex, Instruments, Note, Pitch, Song, Volume};
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
@@ -78,4 +78,17 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
         .into_iter()
         .next()
         .ok_or(LoadError::NoAudioChannelsFound)
+}
+
+struct NoteEvent {
+    instrument_index: InstrumentIndex,
+    pitch: Pitch,
+    volume: Volume,
+    pan: i8,
+}
+
+impl From<Note> for NoteEvent {
+    fn from(value: Note) -> Self {
+        Self { instrument_index: value.instrument_index, pitch: value.pitch, volume: value.volume, pan: value.pan }
+    }
 }
