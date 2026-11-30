@@ -187,6 +187,14 @@ impl TryFrom<f32> for Volume {
     }
 }
 
+pub struct Pan(i8);
+
+impl Pan {
+    pub const LEFT: Self = Self(-100);
+    pub const CENTER: Self = Self(0);
+    pub const RIGHT: Self = Self(100);
+}
+
 #[derive(Debug, Copy, Clone)]
 pub enum NumberError {
     OutOfBounds,

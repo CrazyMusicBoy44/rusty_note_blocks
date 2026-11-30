@@ -19,6 +19,7 @@ pub use note::Note;
 pub use note::InstrumentIndex;
 pub use note::Pitch;
 pub use note::Volume;
+pub use note::Pan;
 pub use note::NumberError;
 pub use note::ToUsize;
 
