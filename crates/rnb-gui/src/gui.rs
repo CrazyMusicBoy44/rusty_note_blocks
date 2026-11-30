@@ -34,10 +34,10 @@ impl<P: Platform> Gui<P> {
                 .drag_pan_buttons(egui::DragPanButtons::empty())
                 .show(ui, &mut self.scene_rect, |ui| {
                     let clip_rect = ui.clip_rect();
-                    let start_tick = clip_rect.min.x.max(0.0).floor() as u32;
-                    let end_tick = clip_rect.max.x.ceil() as u32;
-                    let start_layer = clip_rect.min.y.max(0.0).floor() as u32;
-                    let end_layer = clip_rect.max.y.ceil() as u32;
+                    let start_tick = clip_rect.min.x.max(0.0).floor().to_u32();
+                    let end_tick = clip_rect.max.x.ceil().to_u32();
+                    let start_layer = clip_rect.min.y.max(0.0).floor().to_u32();
+                    let end_layer = clip_rect.max.y.ceil().to_u32();
 
                     for (point, note) in self.song.notes.notes_between(GridRect::from_points(
                         (start_tick, start_layer).into(),
