@@ -190,9 +190,25 @@ impl TryFrom<f32> for Volume {
 pub struct Pan(i8);
 
 impl Pan {
+    #[must_use]
+    pub const fn as_i8(&self) -> i8 {
+        self.0
+    }
+
     pub const LEFT: Self = Self(-100);
     pub const CENTER: Self = Self(0);
     pub const RIGHT: Self = Self(100);
+}
+
+impl TryFrom<i8> for Pan {
+    type Error = NumberError;
+
+    fn try_from(value: i8) -> Result<Self, Self::Error> {
+        match value {
+            -100..=100 => Ok(Self(value)),
+            _ => Err(NumberError::OutOfBounds),
+        }
+    }
 }
 
 #[derive(Debug, Copy, Clone)]
