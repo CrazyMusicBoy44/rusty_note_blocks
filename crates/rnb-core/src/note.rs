@@ -50,7 +50,7 @@ impl Default for InstrumentIndex {
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[must_use]
-pub struct Pitch(pub u16);
+pub struct Pitch(u16);
 
 impl Pitch {
     #[must_use]
@@ -119,7 +119,7 @@ impl TryFrom<f32> for Pitch {
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[must_use]
-pub struct Volume(pub u16);
+pub struct Volume(u16);
 
 impl Volume {
     #[must_use]
