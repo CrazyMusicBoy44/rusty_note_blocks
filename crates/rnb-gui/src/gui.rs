@@ -126,3 +126,14 @@ fn png_bytes_to_color_image(png_bytes: &[u8]) -> Result<egui::ColorImage, image:
         pixels.as_slice(),
     ))
 }
+
+trait ToU32 {
+    fn to_u32(&self) -> u32;
+}
+
+impl ToU32 for f32 {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::as_conversions)]
+    fn to_u32(&self) -> u32 {
+        self.round() as u32
+    }
+}
