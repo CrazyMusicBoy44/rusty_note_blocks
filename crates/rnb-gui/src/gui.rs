@@ -66,8 +66,8 @@ impl<P: Platform> Gui<P> {
             egui::Image::new(&texture).paint_at(
                 ui,
                 egui::Rect::from_min_max(
-                    egui::pos2(point.x as f32, point.y as f32),
-                    egui::pos2((point.x + 1) as f32, (point.y + 1) as f32),
+                    egui::pos2(point.x.lossy_to_f32(), point.y.lossy_to_f32()),
+                    egui::pos2((point.x.saturating_add(1)).lossy_to_f32(), (point.y.saturating_add(1)).lossy_to_f32()),
                 ),
             );
         }
