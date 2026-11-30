@@ -1,5 +1,6 @@
 use anyhow::{Context, Error};
 use clap::{Parser, Subcommand};
+use rnb_audio::Mixer;
 use std::{fs, path::PathBuf};
 
 fn main() -> Result<(), Error> {
@@ -25,6 +26,6 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
     let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
     println!("Song name is \"{}\"", song.metadata.name);
-    let _ = rnb_audio::SoundCache::new(&song.instruments);
+    let _mixer = Mixer::new(&song);
     Ok(())
 }
