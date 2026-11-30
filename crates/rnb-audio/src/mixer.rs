@@ -81,19 +81,21 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
 }
 
 struct NoteEvent {
+    position: u64,
     instrument_index: InstrumentIndex,
     pitch: Pitch,
     volume: Volume,
     pan: Pan,
 }
 
-impl From<Note> for NoteEvent {
-    fn from(value: Note) -> Self {
+impl NoteEvent {
+    pub const fn from_note(note: Note, position: u64) -> Self {
         Self {
-            instrument_index: value.instrument_index,
-            pitch: value.pitch,
-            volume: value.volume,
-            pan: value.pan,
+            position,
+            instrument_index: note.instrument_index,
+            pitch: note.pitch,
+            volume: note.volume,
+            pan: note.pan,
         }
     }
 }
