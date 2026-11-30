@@ -25,5 +25,6 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
     let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
     println!("Song name is \"{}\"", song.metadata.name);
+    rnb_audio::SoundCache::new(&song.instruments);
     Ok(())
 }
