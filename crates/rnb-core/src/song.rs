@@ -19,10 +19,12 @@ pub struct SongMetadata {
 pub struct Tempo(f32);
 
 impl Tempo {
+    #[must_use]
     pub const fn from_tps(tempo: f32) -> Self {
         Self(tempo)
     }
 
+    #[must_use]
     pub const fn from_bpm(tempo: f32) -> Self {
         Self(tempo / 15.0)
     }
