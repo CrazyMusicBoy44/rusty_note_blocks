@@ -54,7 +54,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
 }
 
 const WAV_SPEC: hound::WavSpec = hound::WavSpec {
-    channels: 1,
+    channels: 2,
     sample_rate: 48000,
     bits_per_sample: 16,
     sample_format: hound::SampleFormat::Int,
