@@ -31,7 +31,8 @@ impl Mixer {
         }
     }
 
-    pub fn fill_samples_at_offset(&self, offset: u64, samples: &mut [f32]) {
+    /// Returns true to indicate that the song is done before or within this buffer
+    pub fn fill_samples_at_offset(&self, offset: u64, samples: &mut [f32]) -> bool {
         let sound = self
             .sound_cache
             .sounds
@@ -47,6 +48,7 @@ impl Mixer {
                 .copied()
                 .unwrap_or_default();
         }
+        offset > 480_000
     }
 }
 
