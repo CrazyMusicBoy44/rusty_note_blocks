@@ -13,9 +13,10 @@ pub struct SongMetadata {
     pub author: String,
     pub original_author: String,
     pub description: String,
-    pub tempo: f32, // ticks per second
+    pub tempo: Tempo,
 }
 
+#[derive(Clone, Debug)]
 pub struct Tempo(f32);
 
 impl Tempo {
