@@ -34,20 +34,19 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
         WavWriter::create(new_file, WAV_SPEC).with_context(|| "Couldn't write file")?;
 
     let mut done = false;
-    let mut samples: Vec<f32> = Vec::new();
     let mut offset: usize = 0;
     while !done {
-        let mut sample_buffer = [0.0; BUFFER_LENGTH * 2];
-        done = mixer.fill_samples_at_offset(offset, &mut sample_buffer);
-        samples.extend_from_slice(&sample_buffer);
+        let mut samples = [0.0; BUFFER_LENGTH * 2];
+        done = mixer.fill_samples_at_offset(offset, &mut samples);
+        for (i, sample) in samples.iter().enumerate() {
+            writer
+                .write_sample(sample.to_i16_sample())
+                .with_context(|| format!("Sample {i} failed to write"))?;
+        }
         offset = offset.saturating_add(BUFFER_LENGTH);
     }
 
-    for (i, sample) in samples.iter().enumerate() {
-        writer
-            .write_sample(sample.to_i16_sample())
-            .with_context(|| format!("Sample {i} failed to write"))?;
-    }
+    writer.finalize().with_context(|| "Finalizing file failed")?;
 
     println!("Successfully wrote file");
     Ok(())
