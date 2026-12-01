@@ -16,7 +16,7 @@ pub struct SongMetadata {
     pub tempo: Tempo,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Copy, Clone, Debug)]
 pub struct Tempo(f32);
 
 impl Tempo {
