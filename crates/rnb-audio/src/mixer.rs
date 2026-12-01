@@ -21,14 +21,13 @@ impl Mixer {
             .iter()
             .map(|(point, note)| NoteEvent {
                 note,
-                position: round_f64_to_usize((f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round()),
+                position: round_f64_to_usize(
+                    (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
+                ),
             })
             .collect();
 
-        Self {
-            sound_cache,
-            notes,
-        }
+        Self { sound_cache, notes }
     }
 
     /// Returns true to indicate that the song is done before or within this buffer
