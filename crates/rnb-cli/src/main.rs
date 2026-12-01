@@ -37,13 +37,9 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     let mut samples: Vec<f32> = Vec::new();
     let mut offset: usize = 0;
     while !done {
-        samples.resize(samples.len().saturating_add(4096), 0.0);
-        done = mixer.fill_samples_at_offset(
-            offset,
-            samples
-                .get_mut(offset..)
-                .with_context(|| "failed to give buffer (my bad)")?,
-        );
+        let mut sample_buffer = [0.0; 4096];
+        done = mixer.fill_samples_at_offset(offset, &mut sample_buffer);
+        samples.extend_from_slice(&sample_buffer);
         offset = offset.saturating_add(4096);
     }
 
