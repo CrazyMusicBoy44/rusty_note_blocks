@@ -40,11 +40,12 @@ impl Mixer {
             })
             .map_or_default(Vec::as_slice);
 
-        for (i, sample) in samples.iter_mut().enumerate() {
-            *sample = sound
+        for (i, [sample_left, sample_right]) in samples.as_chunks_mut().0.iter_mut().enumerate() {
+            *sample_left = sound
                 .get(i.saturating_add(offset))
                 .copied()
                 .unwrap_or_default();
+            *sample_right = *sample_left;
         }
         offset > 480_000
     }
