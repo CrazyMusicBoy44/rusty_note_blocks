@@ -48,7 +48,7 @@ impl Mixer {
             .unwrap_or(&[]);
 
         for (i, [sample_left, sample_right]) in samples.as_chunks_mut().0.iter_mut().enumerate() {
-            let sample: f32 = notes_to_reference
+            (*sample_left, *sample_right) = notes_to_reference
                 .iter()
                 .filter_map(|note_event| {
                     Some((
@@ -59,14 +59,15 @@ impl Mixer {
                     ))
                 })
                 .map(|(note_event, sound)| {
-                    sound
+                    let sample = sound
                         .get(i.saturating_add(offset).saturating_sub(note_event.position))
                         .copied()
-                        .unwrap_or_default()
+                        .unwrap_or_default();
+                    (sample * note_event.pan_as_mult.0, sample * note_event.pan_as_mult.1)
                 })
-                .sum();
-            *sample_left = sample;
-            *sample_right = sample;
+                .fold((0.0, 0.0), |(left_sum, right_sum), (left_sample, right_sample)| {
+                    (left_sum + left_sample, right_sum + right_sample)
+                });
         }
         offset > 480_000
     }
