@@ -15,16 +15,19 @@ pub struct Mixer {
 impl Mixer {
     #[must_use]
     pub fn new(song: &Song) -> Self {
+        let sound_cache = SoundCache::new(&song.instruments);
+        let notes = song
+            .notes
+            .iter()
+            .map(|(point, note)| NoteEvent {
+                note,
+                position: round_f64_to_u64((f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round()),
+            })
+            .collect();
+
         Self {
-            sound_cache: SoundCache::new(&song.instruments),
-            notes: song
-                .notes
-                .iter()
-                .map(|(point, note)| NoteEvent {
-                    note,
-                    position: round_f64_to_u64((f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round()),
-                })
-                .collect(),
+            sound_cache,
+            notes,
         }
     }
 
