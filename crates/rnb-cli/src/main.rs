@@ -37,10 +37,10 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     let mut samples: Vec<f32> = Vec::new();
     let mut offset: usize = 0;
     while !done {
-        let mut sample_buffer = [0.0; 4096];
+        let mut sample_buffer = [0.0; BUFFER_LENGTH];
         done = mixer.fill_samples_at_offset(offset, &mut sample_buffer);
         samples.extend_from_slice(&sample_buffer);
-        offset = offset.saturating_add(4096);
+        offset = offset.saturating_add(BUFFER_LENGTH);
     }
 
     for (i, sample) in samples.iter().enumerate() {
@@ -59,6 +59,8 @@ const WAV_SPEC: hound::WavSpec = hound::WavSpec {
     bits_per_sample: 16,
     sample_format: hound::SampleFormat::Int,
 };
+
+const BUFFER_LENGTH: usize = 4096;
 
 trait F32SampleToI16 {
     fn to_i16_sample(&self) -> i16;
