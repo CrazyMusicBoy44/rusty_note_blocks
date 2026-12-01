@@ -33,8 +33,14 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     let mut writer =
         WavWriter::create(new_file, WAV_SPEC).with_context(|| "Couldn't write file")?;
 
-    let mut samples: Vec<f32> = vec![0.0; 48000];
-    mixer.fill_samples_at_offset(0, samples.as_mut_slice());
+    let mut done = false;
+    let mut samples: Vec<f32> = Vec::new();
+    let mut offset: usize = 0;
+    while !done {
+        samples.resize(samples.len().saturating_add(4096), 0.0);
+        done = mixer.fill_samples_at_offset(offset as u64, samples.get_mut(offset..(offset.saturating_add(4096))).with_context(|| "failed to give buffer (my bad)")?);
+        offset = offset.saturating_add(4096);
+    }
 
     for (i, sample) in samples.iter().enumerate() {
         writer
