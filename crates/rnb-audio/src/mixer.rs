@@ -1,8 +1,4 @@
-use std::{
-    collections::HashMap,
-    io::Cursor,
-    num::NonZeroU32,
-};
+use std::{collections::HashMap, io::Cursor, num::NonZeroU32};
 
 use rnb_core::{InstrumentIndex, Instruments, Note, Song};
 use symphonium::{DecodeConfig, error::LoadError};
@@ -27,9 +23,18 @@ impl Mixer {
                 ),
             })
             .collect();
-        let lookback = sound_cache.sounds.values().map(Vec::len).max().unwrap_or_default();
+        let lookback = sound_cache
+            .sounds
+            .values()
+            .map(Vec::len)
+            .max()
+            .unwrap_or_default();
 
-        Self { sound_cache, notes, lookback }
+        Self {
+            sound_cache,
+            notes,
+            lookback,
+        }
     }
 
     /// Returns true to indicate that the song is done before or within this buffer
