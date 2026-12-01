@@ -131,7 +131,7 @@ impl Volume {
     ///
     /// # Errors
     /// Returns [`NumberError::WasNegative`]
-    pub fn from_nbs_velocity(velocity: i8) -> Result<Self, NumberError> {
+    pub fn from_nbs(velocity: i8) -> Result<Self, NumberError> {
         let unsigned_velocity: u8 = velocity.try_into().map_err(|_| NumberError::WasNegative)?;
 
         if unsigned_velocity > 100 {

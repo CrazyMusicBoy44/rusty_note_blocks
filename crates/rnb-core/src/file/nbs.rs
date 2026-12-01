@@ -1,6 +1,5 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid,
-    Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, TickNotes, Volume,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, TickNotes, Volume,
 };
 use std::num::NonZeroU16;
 
@@ -179,14 +178,27 @@ fn parse_notes(
     Ok(notes)
 }
 
-fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: i16) -> LoadResult<()> {
+fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: i16) -> LoadResult<Vec<LayerData>> {
+    let mut layer_data = Vec::new();
     for _ in 0..layer_count {
         let _layer_name = nbs_string(bytes, index)?;
-        let _layer_locked: i8 = nbs_number(bytes, index)?;
-        let _layer_volume: i8 = nbs_number(bytes, index)?;
-        let _layer_pan: u8 = nbs_number(bytes, index)?;
+        let (mute, solo) = match nbs_number::<i8>(bytes, index)? {
+            0 => (false, false),
+            1 => (true, false),
+            2 => (false, true),
+            ..0 => return Err(LoadError { kind: LoadErrorKind::NumberWasNegative, message: "Layer lock was negative".into() }),
+            3.. => return Err(LoadError { kind: LoadErrorKind::NumberOutOfBounds, message: "Layer lock was greater than 2".into() })
+        };
+        let volume = Volume::from_nbs(nbs_number(bytes, index)?)?;
+        let pan = Pan::from_nbs(nbs_number(bytes, index)?)?;
+        layer_data.push(LayerData {
+            volume,
+            pan,
+            mute,
+            solo,
+        });
     }
-    Ok(())
+    Ok(layer_data)
 }
 
 struct NBSNote {
@@ -210,18 +222,12 @@ impl NBSNote {
                     index: NonZeroU16::MIN.saturating_add(u16::from(custom_idx)),
                 },
             );
-        if self.pan > 200 {
-            return Err(LoadError::new(
-                LoadErrorKind::InvalidData,
-                "Pan was greater than 200",
-            ));
-        }
 
         Ok(Note {
             instrument_index,
-            volume: Volume::from_nbs_velocity(self.velocity)?,
+            volume: Volume::from_nbs(self.velocity)?,
             pitch: Pitch::from_nbs_key_and_pitch(self.key, self.pitch)?,
-            pan: Pan::try_from(self.pan.wrapping_sub(100).cast_signed())?,
+            pan: Pan::from_nbs(self.pan)?,
         })
     }
 }
