@@ -29,6 +29,16 @@ impl Tempo {
     pub const fn from_bpm(tempo: f32) -> Self {
         Self(tempo / 15.0)
     }
+
+    #[must_use]
+    pub const fn as_tps(&self) -> f32 {
+        self.0
+    }
+
+    #[must_use]
+    pub const fn as_bpm(&self) -> f32 {
+        self.0 * 15.0
+    }
 }
 
 impl Default for Tempo {
