@@ -196,6 +196,11 @@ impl Pan {
         self.0
     }
 
+    #[must_use]
+    pub fn normalized(&self) -> f32 {
+        f32::from(self.0) / 100.0
+    }
+
     pub const LEFT: Self = Self(-100);
     pub const CENTER: Self = Self(0);
     pub const RIGHT: Self = Self(100);
