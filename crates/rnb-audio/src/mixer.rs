@@ -1,7 +1,7 @@
 use std::{
     collections::HashMap,
     io::Cursor,
-    num::{NonZeroU16, NonZeroU32},
+    num::NonZeroU32,
 };
 
 use rnb_core::{InstrumentIndex, Instruments, Note, Song};
