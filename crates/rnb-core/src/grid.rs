@@ -1,8 +1,9 @@
-use crate::{Note, ToUsize};
+use crate::{Note, Pan, ToUsize, Volume};
 
 #[derive(Default, Clone, Debug)]
 pub struct NoteGrid {
     notes: Vec<Option<TickNotes>>,
+    layer_data: Vec<LayerData>,
 }
 
 impl NoteGrid {
@@ -51,11 +52,9 @@ impl NoteGrid {
                     .map(move |&(y, note)| (GridPoint::from((x, y)), note))
             })
     }
-}
 
-impl From<Vec<Option<TickNotes>>> for NoteGrid {
-    fn from(notes: Vec<Option<TickNotes>>) -> Self {
-        Self { notes }
+    pub(crate) fn from_vecs(notes: Vec<Option<TickNotes>>, layer_data: Vec<LayerData>) -> Self {
+        Self { notes, layer_data }
     }
 }
 
@@ -97,6 +96,14 @@ impl TickNotes {
         );
         self.notes.get(start..end).unwrap_or_default()
     }
+}
+
+#[derive(Clone, Debug)]
+pub struct LayerData {
+    volume: Volume,
+    pan: Pan,
+    mute: bool,
+    solo: bool,
 }
 
 #[derive(Default, Debug, PartialEq, Eq, PartialOrd, Ord, Copy, Clone)]

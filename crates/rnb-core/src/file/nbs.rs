@@ -16,9 +16,9 @@ pub fn load_from_bytes(bytes: &[u8]) -> LoadResult<Song> {
     let (metadata, song_length, vanilla_instrument_count, layer_count) =
         parse_header(bytes, &mut index)?;
 
-    let notes = parse_notes(bytes, &mut index, song_length, vanilla_instrument_count)?;
-
+    let note_grid: Vec<Option<TickNotes>> = parse_notes(bytes, &mut index, song_length, vanilla_instrument_count)?;
     parse_layers(bytes, &mut index, layer_count)?;
+    let notes = NoteGrid::from_vecs(note_grid, Vec::new());
 
     let instruments = parse_instruments(bytes, &mut index)?;
 
@@ -105,7 +105,7 @@ fn parse_notes(
     index: &mut usize,
     signed_song_length: i16,
     vanilla_instrument_count: u8,
-) -> LoadResult<NoteGrid> {
+) -> LoadResult<Vec<Option<TickNotes>>> {
     let song_length: usize = signed_song_length
         .try_into()
         .map_err(|_| LoadError::new(LoadErrorKind::InvalidData, "Song length is negative"))?;
@@ -176,7 +176,7 @@ fn parse_notes(
             ))? = Some(TickNotes::from_vec(tick_notes));
     }
 
-    Ok(NoteGrid::from(notes))
+    Ok(notes)
 }
 
 fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: i16) -> LoadResult<()> {

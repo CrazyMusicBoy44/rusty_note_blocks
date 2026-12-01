@@ -31,3 +31,4 @@ pub use grid::GridPoint;
 pub use grid::GridRect;
 pub use grid::NoteGrid;
 pub(crate) use grid::TickNotes;
+pub(crate) use grid::LayerData;
