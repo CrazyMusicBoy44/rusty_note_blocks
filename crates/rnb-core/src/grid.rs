@@ -99,7 +99,7 @@ impl Tick {
     }
 }
 
-#[derive(Default, Debug, PartialEq, Eq, Copy, Clone)]
+#[derive(Default, Debug, PartialEq, Eq, PartialOrd, Ord, Copy, Clone)]
 pub struct GridPoint {
     pub x: u32,
     pub y: u32,
