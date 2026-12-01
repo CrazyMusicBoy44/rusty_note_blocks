@@ -22,7 +22,7 @@ impl Mixer {
                 .iter()
                 .map(|(point, note)| NoteEvent {
                     note,
-                    position: point.x.into(),
+                    position: round_f64_to_u64((f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round()),
                 })
                 .collect(),
         }
@@ -92,4 +92,14 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
 struct NoteEvent {
     position: u64,
     note: Note,
+}
+
+#[expect(
+    clippy::as_conversions,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "TPS is positive and sample count fits in u64"
+)]
+const fn round_f64_to_u64(val: f64) -> u64 {
+    val as u64
 }
