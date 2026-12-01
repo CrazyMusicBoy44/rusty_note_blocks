@@ -4,11 +4,12 @@ use std::{
     num::{NonZeroU16, NonZeroU32},
 };
 
-use rnb_core::{InstrumentIndex, Instruments, Note, Pan, Pitch, Song, Volume};
+use rnb_core::{InstrumentIndex, Instruments, Note, Song};
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
     sound_cache: SoundCache,
+    notes: Vec<NoteEvent>,
 }
 
 impl Mixer {
@@ -16,6 +17,14 @@ impl Mixer {
     pub fn new(song: &Song) -> Self {
         Self {
             sound_cache: SoundCache::new(&song.instruments),
+            notes: song
+                .notes
+                .iter()
+                .map(|(point, note)| NoteEvent {
+                    note,
+                    position: point.x.into(),
+                })
+                .collect(),
         }
     }
 
@@ -82,20 +91,5 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
 
 struct NoteEvent {
     position: u64,
-    instrument_index: InstrumentIndex,
-    pitch: Pitch,
-    volume: Volume,
-    pan: Pan,
-}
-
-impl NoteEvent {
-    pub const fn from_note(note: Note, position: u64) -> Self {
-        Self {
-            position,
-            instrument_index: note.instrument_index,
-            pitch: note.pitch,
-            volume: note.volume,
-            pan: note.pan,
-        }
-    }
+    note: Note,
 }
