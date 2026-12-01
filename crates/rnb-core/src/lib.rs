@@ -25,6 +25,7 @@ pub use note::Volume;
 
 pub use song::Song;
 pub use song::SongMetadata;
+pub use song::Tempo;
 
 pub use grid::GridPoint;
 pub use grid::GridRect;
