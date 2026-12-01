@@ -96,6 +96,7 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
         .ok_or(LoadError::NoAudioChannelsFound)
 }
 
+#[derive(Clone, Copy, Debug)]
 struct NoteEvent {
     position: usize,
     note: Note,
