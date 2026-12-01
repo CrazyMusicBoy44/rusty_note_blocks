@@ -33,9 +33,9 @@ pub fn vanilla_instruments() -> Vec<Instrument> {
         include_vanilla_instrument!("Bit", 0.0, "bit"),
         include_vanilla_instrument!("Banjo", 0.0, "banjo"),
         include_vanilla_instrument!("Pling", 0.0, "pling"),
-        // include_vanilla_instrument!("Trumpet", 0.0, "trumpet"),
-        // include_vanilla_instrument!("Exposed Trumpet", 0.0, "exposed_trumpet"),
-        // include_vanilla_instrument!("Weathered Trumpet", 0.0, "weathered_trumpet"),
-        // include_vanilla_instrument!("Oxidized Trumpet", 0.0, "oxidized_trumpet"),
+        include_vanilla_instrument!("Trumpet", 0.0, "trumpet"),
+        include_vanilla_instrument!("Exposed Trumpet", 0.0, "exposed_trumpet"),
+        include_vanilla_instrument!("Weathered Trumpet", 0.0, "weathered_trumpet"),
+        include_vanilla_instrument!("Oxidized Trumpet", 0.0, "oxidized_trumpet"),
     ]
 }
