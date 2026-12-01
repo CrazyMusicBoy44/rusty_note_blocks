@@ -44,11 +44,21 @@ impl Mixer {
             .map_or_default(Vec::as_slice);
 
         for (i, [sample_left, sample_right]) in samples.as_chunks_mut().0.iter_mut().enumerate() {
-            *sample_left = sound
-                .get(i.saturating_add(offset))
-                .copied()
-                .unwrap_or_default();
-            *sample_right = *sample_left;
+            let sample: f32 = notes_to_reference.iter().filter_map(|note_event| {
+                Some((note_event,
+                self
+                    .sound_cache
+                    .sounds
+                    .get(&note_event.note.instrument_index)?
+                    ))
+            }).map(|(note_event, sound)| {
+                sound
+                    .get(i.saturating_add(offset).saturating_sub(note_event.position))
+                    .copied()
+                    .unwrap_or_default()
+            }).sum();
+            *sample_left = sample;
+            *sample_right = sample;
         }
         offset > 480_000
     }
