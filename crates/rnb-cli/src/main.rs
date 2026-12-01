@@ -38,7 +38,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     let mut offset: usize = 0;
     while !done {
         samples.resize(samples.len().saturating_add(4096), 0.0);
-        done = mixer.fill_samples_at_offset(offset as u64, samples.get_mut(offset..(offset.saturating_add(4096))).with_context(|| "failed to give buffer (my bad)")?);
+        done = mixer.fill_samples_at_offset(offset, samples.get_mut(offset..(offset.saturating_add(4096))).with_context(|| "failed to give buffer (my bad)")?);
         offset = offset.saturating_add(4096);
     }
 

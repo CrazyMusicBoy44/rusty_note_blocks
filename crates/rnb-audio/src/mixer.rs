@@ -21,7 +21,7 @@ impl Mixer {
             .iter()
             .map(|(point, note)| NoteEvent {
                 note,
-                position: round_f64_to_u64((f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round()),
+                position: round_f64_to_usize((f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round()),
             })
             .collect();
 
@@ -32,7 +32,7 @@ impl Mixer {
     }
 
     /// Returns true to indicate that the song is done before or within this buffer
-    pub fn fill_samples_at_offset(&self, offset: u64, samples: &mut [f32]) -> bool {
+    pub fn fill_samples_at_offset(&self, offset: usize, samples: &mut [f32]) -> bool {
         let sound = self
             .sound_cache
             .sounds
@@ -40,7 +40,6 @@ impl Mixer {
                 index: NonZeroU16::MIN,
             })
             .map_or_default(Vec::as_slice);
-        let offset = usize::try_from(offset).unwrap_or(usize::MAX);
 
         for (i, sample) in samples.iter_mut().enumerate() {
             *sample = sound
@@ -95,7 +94,7 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
 }
 
 struct NoteEvent {
-    position: u64,
+    position: usize,
     note: Note,
 }
 
@@ -105,6 +104,6 @@ struct NoteEvent {
     clippy::cast_sign_loss,
     reason = "TPS is positive and sample count fits in u64"
 )]
-const fn round_f64_to_u64(val: f64) -> u64 {
-    val as u64
+const fn round_f64_to_usize(val: f64) -> usize {
+    val as usize
 }
