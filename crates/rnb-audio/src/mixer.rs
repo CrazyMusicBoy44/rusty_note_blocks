@@ -32,6 +32,9 @@ impl Mixer {
 
     /// Returns true to indicate that the song is done before or within this buffer
     pub fn fill_samples_at_offset(&self, offset: usize, samples: &mut [f32]) -> bool {
+        let stopping_point = offset.saturating_add(samples.len());
+        let notes_to_reference = self.notes.split_inclusive(|note_event| note_event.position > stopping_point).next().unwrap_or(&[]);
+
         let sound = self
             .sound_cache
             .sounds
