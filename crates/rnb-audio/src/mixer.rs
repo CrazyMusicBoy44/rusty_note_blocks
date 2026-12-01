@@ -33,22 +33,30 @@ impl Mixer {
     /// Returns true to indicate that the song is done before or within this buffer
     pub fn fill_samples_at_offset(&self, offset: usize, samples: &mut [f32]) -> bool {
         let stopping_point = offset.saturating_add(samples.len());
-        let notes_to_reference = self.notes.split_inclusive(|note_event| note_event.position > stopping_point).next().unwrap_or(&[]);
+        let notes_to_reference = self
+            .notes
+            .split_inclusive(|note_event| note_event.position > stopping_point)
+            .next()
+            .unwrap_or(&[]);
 
         for (i, [sample_left, sample_right]) in samples.as_chunks_mut().0.iter_mut().enumerate() {
-            let sample: f32 = notes_to_reference.iter().filter_map(|note_event| {
-                Some((note_event,
-                self
-                    .sound_cache
-                    .sounds
-                    .get(&note_event.note.instrument_index)?
+            let sample: f32 = notes_to_reference
+                .iter()
+                .filter_map(|note_event| {
+                    Some((
+                        note_event,
+                        self.sound_cache
+                            .sounds
+                            .get(&note_event.note.instrument_index)?,
                     ))
-            }).map(|(note_event, sound)| {
-                sound
-                    .get(i.saturating_add(offset).saturating_sub(note_event.position))
-                    .copied()
-                    .unwrap_or_default()
-            }).sum();
+                })
+                .map(|(note_event, sound)| {
+                    sound
+                        .get(i.saturating_add(offset).saturating_sub(note_event.position))
+                        .copied()
+                        .unwrap_or_default()
+                })
+                .sum();
             *sample_left = sample;
             *sample_right = sample;
         }

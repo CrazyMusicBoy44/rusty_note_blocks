@@ -46,7 +46,9 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
         offset = offset.saturating_add(BUFFER_LENGTH);
     }
 
-    writer.finalize().with_context(|| "Finalizing file failed")?;
+    writer
+        .finalize()
+        .with_context(|| "Finalizing file failed")?;
 
     println!("Successfully wrote file");
     Ok(())
