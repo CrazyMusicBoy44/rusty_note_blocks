@@ -10,6 +10,7 @@ use symphonium::{DecodeConfig, error::LoadError};
 pub struct Mixer {
     sound_cache: SoundCache,
     notes: Vec<NoteEvent>,
+    lookback: usize,
 }
 
 impl Mixer {
@@ -26,8 +27,9 @@ impl Mixer {
                 ),
             })
             .collect();
+        let lookback = sound_cache.sounds.values().map(Vec::len).max().unwrap_or_default();
 
-        Self { sound_cache, notes }
+        Self { sound_cache, notes, lookback }
     }
 
     /// Returns true to indicate that the song is done before or within this buffer
