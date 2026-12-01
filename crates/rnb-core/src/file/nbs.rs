@@ -75,7 +75,7 @@ fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, i1
     let original_author: String = nbs_string(bytes, index)?;
     let description: String = nbs_string(bytes, index)?;
     let raw_song_tempo: i16 = nbs_number(bytes, index)?;
-    let tempo: Tempo = Tempo::from_tps(f32::from(raw_song_tempo) / 100.0);
+    let tempo: Tempo = Tempo::from_tps(f64::from(raw_song_tempo) / 100.0);
     let _auto_saving: i8 = nbs_number(bytes, index)?;
     let _auto_saving_interval: i8 = nbs_number(bytes, index)?;
     let _time_signature: i8 = nbs_number(bytes, index)?;

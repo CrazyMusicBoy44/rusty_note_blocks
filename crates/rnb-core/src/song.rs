@@ -17,26 +17,26 @@ pub struct SongMetadata {
 }
 
 #[derive(Copy, Clone, Debug)]
-pub struct Tempo(f32);
+pub struct Tempo(f64);
 
 impl Tempo {
     #[must_use]
-    pub const fn from_tps(tempo: f32) -> Self {
+    pub const fn from_tps(tempo: f64) -> Self {
         Self(tempo)
     }
 
     #[must_use]
-    pub const fn from_bpm(tempo: f32) -> Self {
+    pub const fn from_bpm(tempo: f64) -> Self {
         Self(tempo / 15.0)
     }
 
     #[must_use]
-    pub const fn as_tps(&self) -> f32 {
+    pub const fn as_tps(&self) -> f64 {
         self.0
     }
 
     #[must_use]
-    pub const fn as_bpm(&self) -> f32 {
+    pub const fn as_bpm(&self) -> f64 {
         self.0 * 15.0
     }
 }
