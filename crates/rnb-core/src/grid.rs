@@ -100,10 +100,10 @@ impl TickNotes {
 
 #[derive(Clone, Debug)]
 pub struct LayerData {
-    volume: Volume,
-    pan: Pan,
-    mute: bool,
-    solo: bool,
+    pub volume: Volume,
+    pub pan: Pan,
+    pub mute: bool,
+    pub solo: bool,
 }
 
 #[derive(Default, Debug, PartialEq, Eq, PartialOrd, Ord, Copy, Clone)]
