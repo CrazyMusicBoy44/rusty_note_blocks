@@ -41,7 +41,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
         done = mixer.fill_samples_at_offset(
             offset,
             samples
-                .get_mut(offset..(offset.saturating_add(4096)))
+                .get_mut(offset..)
                 .with_context(|| "failed to give buffer (my bad)")?,
         );
         offset = offset.saturating_add(4096);
