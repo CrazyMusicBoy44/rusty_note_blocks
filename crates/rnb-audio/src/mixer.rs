@@ -35,14 +35,6 @@ impl Mixer {
         let stopping_point = offset.saturating_add(samples.len());
         let notes_to_reference = self.notes.split_inclusive(|note_event| note_event.position > stopping_point).next().unwrap_or(&[]);
 
-        let sound = self
-            .sound_cache
-            .sounds
-            .get(&InstrumentIndex::Vanilla {
-                index: NonZeroU16::MIN,
-            })
-            .map_or_default(Vec::as_slice);
-
         for (i, [sample_left, sample_right]) in samples.as_chunks_mut().0.iter_mut().enumerate() {
             let sample: f32 = notes_to_reference.iter().filter_map(|note_event| {
                 Some((note_event,
