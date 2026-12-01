@@ -1,17 +1,17 @@
 use crate::{Instruments, NoteGrid};
 
 #[derive(Default, Clone, Debug)]
+pub struct Song {
+    pub metadata: SongMetadata,
+    pub notes: NoteGrid,
+    pub instruments: Instruments,
+}
+
+#[derive(Default, Clone, Debug)]
 pub struct SongMetadata {
     pub name: String,
     pub author: String,
     pub original_author: String,
     pub description: String,
     pub tempo: f32, // ticks per second
-}
-
-#[derive(Default, Clone, Debug)]
-pub struct Song {
-    pub metadata: SongMetadata,
-    pub notes: NoteGrid,
-    pub instruments: Instruments,
 }
