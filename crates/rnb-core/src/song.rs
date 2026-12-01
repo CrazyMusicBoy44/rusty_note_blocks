@@ -6,6 +6,7 @@ pub struct SongMetadata {
     pub author: String,
     pub original_author: String,
     pub description: String,
+    pub tempo: f32, // ticks per second
 }
 
 #[derive(Default, Clone, Debug)]
