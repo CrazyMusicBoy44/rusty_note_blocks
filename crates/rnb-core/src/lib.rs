@@ -15,13 +15,13 @@ pub use file::LoadErrorKind;
 pub use file::LoadResult;
 pub use file::nbs;
 
-pub use note::Note;
 pub use note::InstrumentIndex;
-pub use note::Pitch;
-pub use note::Volume;
-pub use note::Pan;
+pub use note::Note;
 pub use note::NumberError;
+pub use note::Pan;
+pub use note::Pitch;
 pub use note::ToUsize;
+pub use note::Volume;
 
 pub use song::Song;
 pub use song::SongMetadata;

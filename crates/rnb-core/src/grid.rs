@@ -41,7 +41,9 @@ impl NoteGrid {
             .iter()
             .enumerate()
             .filter_map(|(x, maybe_tick)| {
-                maybe_tick.as_ref().map(|tick| (x.try_into().unwrap_or(u32::MAX), tick))
+                maybe_tick
+                    .as_ref()
+                    .map(|tick| (x.try_into().unwrap_or(u32::MAX), tick))
             })
             .flat_map(|(x, tick)| {
                 tick.notes
