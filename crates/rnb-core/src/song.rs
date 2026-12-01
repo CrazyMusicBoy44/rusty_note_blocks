@@ -15,3 +15,17 @@ pub struct SongMetadata {
     pub description: String,
     pub tempo: f32, // ticks per second
 }
+
+pub struct Tempo(f32);
+
+impl Tempo {
+    pub const fn new(tempo: f32) -> Self {
+        Self(tempo)
+    }
+}
+
+impl Default for Tempo {
+    fn default() -> Self {
+        Self(10.0)
+    }
+}
