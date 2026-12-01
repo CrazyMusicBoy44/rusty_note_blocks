@@ -1,6 +1,6 @@
 use crate::{
     Instrument, InstrumentIndex, Instruments, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid,
-    Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, Tick, Volume,
+    Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, TickNotes, Volume,
 };
 use std::num::NonZeroU16;
 
@@ -109,7 +109,7 @@ fn parse_notes(
     let song_length: usize = signed_song_length
         .try_into()
         .map_err(|_| LoadError::new(LoadErrorKind::InvalidData, "Song length is negative"))?;
-    let mut notes: Vec<Option<Tick>> = vec![None; song_length.saturating_add(1)];
+    let mut notes: Vec<Option<TickNotes>> = vec![None; song_length.saturating_add(1)];
 
     let mut tick: i16 = -1;
 
@@ -173,7 +173,7 @@ fn parse_notes(
         *notes.get_mut(safe_tick).ok_or_else(|| LoadError::new(
                 LoadErrorKind::NumberOutOfBounds,
                 "Either the song length wasn't properly set in the file or its corrupted (or like anything it might be a bug)"
-            ))? = Some(Tick::from_vec(tick_notes));
+            ))? = Some(TickNotes::from_vec(tick_notes));
     }
 
     Ok(NoteGrid::from(notes))

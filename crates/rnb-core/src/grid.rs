@@ -2,7 +2,7 @@ use crate::{Note, ToUsize};
 
 #[derive(Default, Clone, Debug)]
 pub struct NoteGrid {
-    notes: Vec<Option<Tick>>,
+    notes: Vec<Option<TickNotes>>,
 }
 
 impl NoteGrid {
@@ -53,18 +53,18 @@ impl NoteGrid {
     }
 }
 
-impl From<Vec<Option<Tick>>> for NoteGrid {
-    fn from(notes: Vec<Option<Tick>>) -> Self {
+impl From<Vec<Option<TickNotes>>> for NoteGrid {
+    fn from(notes: Vec<Option<TickNotes>>) -> Self {
         Self { notes }
     }
 }
 
 #[derive(Default, Clone, Debug)]
-pub struct Tick {
+pub struct TickNotes {
     notes: Vec<(u32, Note)>,
 }
 
-impl Tick {
+impl TickNotes {
     pub(crate) fn from_vec(mut vec: Vec<(u32, Note)>) -> Self {
         vec.sort_unstable_by_key(|(pos, _)| *pos);
         vec.dedup_by_key(|(pos, _)| *pos);

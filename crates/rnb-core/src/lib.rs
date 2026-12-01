@@ -30,4 +30,4 @@ pub use song::Tempo;
 pub use grid::GridPoint;
 pub use grid::GridRect;
 pub use grid::NoteGrid;
-pub(crate) use grid::Tick;
+pub(crate) use grid::TickNotes;
