@@ -103,7 +103,7 @@ impl TickNotes {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Default, Debug)]
 pub struct LayerData {
     pub volume: Volume,
     pub pan: Pan,
