@@ -201,6 +201,11 @@ impl Pan {
         f32::from(self.0) / 100.0
     }
 
+    #[must_use]
+    pub fn combine_normalized(&self, other: Self) -> f32 {
+        ((f32::from(self.0) + f32::from(other.0)) / 100.0).clamp(-1.0, 1.0)
+    }
+
     /// Returns a [`Pan`] based on the number as it is stored in nbs files
     ///
     /// # Errors
