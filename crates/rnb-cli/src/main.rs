@@ -1,6 +1,7 @@
 use anyhow::{Context, Error};
 use clap::{Parser, Subcommand};
 use hound::WavWriter;
+use indicatif::ProgressBar;
 use rnb_audio::Mixer;
 use std::{fs, path::PathBuf};
 
@@ -24,6 +25,8 @@ enum Action {
 }
 
 fn render_file(file: &PathBuf) -> Result<(), Error> {
+    let progress_bar = ProgressBar::new(2_400_000);
+
     let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
     let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
     println!("Song name is \"{}\"", song.metadata.name);
@@ -43,6 +46,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
                 .write_sample(sample.to_i16_sample())
                 .with_context(|| format!("Sample {i} failed to write"))?;
         }
+        progress_bar.inc(BUFFER_LENGTH as u64);
         offset = offset.saturating_add(BUFFER_LENGTH);
     }
 
