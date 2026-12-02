@@ -1,7 +1,7 @@
 use anyhow::{Context, Error};
 use clap::{Parser, Subcommand};
 use hound::WavWriter;
-use indicatif::ProgressBar;
+use indicatif::{ProgressBar, ProgressStyle};
 use rnb_audio::Mixer;
 use std::{fs, path::PathBuf};
 use rayon::prelude::*;
@@ -10,7 +10,22 @@ fn main() -> Result<(), Error> {
     let cli = Cli::parse();
 
     match cli.action {
-        Action::Render { file } => render_file(&file),
+        Action::Render { file } => {
+            let path = file.unwrap_or_else(|| PathBuf::from("."));
+            match () {
+                _ if path.is_file() => render_file(&path),
+                _ if path.is_dir() => {
+                    for sub_entry in fs::read_dir(path).with_context(|| "directory could not be read")? {
+                        let sub_path_maybe = sub_entry.map(|entry| entry.path());
+                        if let Ok(sub_path) = sub_path_maybe && sub_path.is_file() && sub_path.extension().is_some_and(|ext| ext.to_str() == Some("nbs")) {
+                            render_file(&sub_path)?;
+                        }
+                    }
+                    Ok(())
+                }
+                _ => Err(Error::msg("Path invalid?"))
+            }
+        },
     }
 }
 
@@ -22,7 +37,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Action {
-    Render { file: PathBuf },
+    Render { file: Option<PathBuf> },
 }
 
 fn render_file(file: &PathBuf) -> Result<(), Error> {
