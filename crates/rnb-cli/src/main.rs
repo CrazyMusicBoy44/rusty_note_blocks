@@ -61,7 +61,7 @@ const WAV_SPEC: hound::WavSpec = hound::WavSpec {
     sample_format: hound::SampleFormat::Int,
 };
 
-const BUFFER_LENGTH: usize = 2048;
+const BUFFER_LENGTH: usize = 8096;
 
 trait F32SampleToI16 {
     fn to_i16_sample(&self) -> i16;

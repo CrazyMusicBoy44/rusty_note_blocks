@@ -97,7 +97,7 @@ impl Mixer {
                     },
                 );
         }
-        offset > 480_000
+        offset > 2_400_000
     }
 }
 
