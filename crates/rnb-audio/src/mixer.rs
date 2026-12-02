@@ -1,11 +1,12 @@
 use std::{collections::HashMap, io::Cursor, num::NonZeroU32};
 
-use rnb_core::{InstrumentIndex, Instruments, Note, Song};
+use rnb_core::{InstrumentIndex, Instruments, LayerData, Note, Song};
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
     sound_cache: SoundCache,
     notes: Vec<NoteEvent>,
+    layer_data: Vec<LayerData>,
     lookback: usize,
 }
 
@@ -31,9 +32,12 @@ impl Mixer {
             .max()
             .unwrap_or_default().saturating_mul(2);
 
+        let layer_data = song.notes.layer_data().clone();
+
         Self {
             sound_cache,
             notes,
+            layer_data,
             lookback,
         }
     }
