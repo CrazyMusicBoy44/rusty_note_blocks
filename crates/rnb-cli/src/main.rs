@@ -13,8 +13,8 @@ fn main() -> Result<(), Error> {
         Action::Render { file } => {
             let path = file.unwrap_or_else(|| PathBuf::from("."));
             match () {
-                _ if path.is_file() => render_file(&path),
-                _ if path.is_dir() => {
+                () if path.is_file() => render_file(&path),
+                () if path.is_dir() => {
                     for sub_entry in
                         fs::read_dir(path).with_context(|| "directory could not be read")?
                     {
@@ -30,7 +30,7 @@ fn main() -> Result<(), Error> {
                     }
                     Ok(())
                 }
-                _ => Err(Error::msg("Path invalid?")),
+                () => Err(Error::msg("Path invalid?")),
             }
         }
     }
