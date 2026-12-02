@@ -74,12 +74,14 @@ impl TickNotes {
         vec.dedup_by_key(|(pos, _)| *pos);
         Self { notes: vec }
     }
+
     #[must_use]
     pub fn get_note_at(&self, y: u32) -> Option<Note> {
         self.notes
             .binary_search_by_key(&y, |(pos, _)| *pos)
             .map_or(None, |index| Some(self.notes.get(index)?.1))
     }
+
     pub fn set_note_at(&mut self, y: u32, note: Note) {
         match self.notes.binary_search_by_key(&y, |(pos, _)| *pos) {
             Ok(index) => {
@@ -90,6 +92,7 @@ impl TickNotes {
             Err(index) => self.notes.insert(index, (y, note)),
         }
     }
+
     #[must_use]
     fn notes_between(&self, min: u32, max: u32) -> &[(u32, Note)] {
         let start = self.notes.partition_point(|&(k, _)| k < min);
