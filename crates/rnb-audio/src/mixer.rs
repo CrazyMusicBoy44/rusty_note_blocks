@@ -40,12 +40,13 @@ impl Mixer {
 
     /// Returns true to indicate that the song is done before or within this buffer
     pub fn fill_samples_at_offset(&self, offset: usize, samples: &mut [f32]) -> bool {
+        let start_point = offset.saturating_sub(self.lookback);
         let stopping_point = offset.saturating_add(samples.len());
-        let notes_to_reference = self
-            .notes
-            .split_inclusive(|note_event| note_event.position > stopping_point)
-            .next()
-            .unwrap_or(&[]);
+
+        let start_idx = self.notes.partition_point(|n| n.position < start_point);
+        let end_idx = self.notes.partition_point(|n| n.position <= stopping_point);
+
+        let notes_to_reference = self.notes.get(start_idx..end_idx).unwrap_or(&[]);
 
         for (i, [sample_left, sample_right]) in samples.as_chunks_mut().0.iter_mut().enumerate() {
             (*sample_left, *sample_right) = notes_to_reference
