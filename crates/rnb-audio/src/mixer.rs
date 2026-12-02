@@ -29,7 +29,7 @@ impl Mixer {
             .values()
             .map(Vec::len)
             .max()
-            .unwrap_or_default() * 2;
+            .unwrap_or_default().saturating_mul(2);
 
         Self {
             sound_cache,
