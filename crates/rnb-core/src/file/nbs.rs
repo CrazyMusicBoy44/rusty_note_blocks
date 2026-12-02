@@ -1,5 +1,6 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, TickNotes, Volume,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult,
+    Note, NoteGrid, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, TickNotes, Volume,
 };
 use std::num::NonZeroU16;
 
@@ -186,8 +187,18 @@ fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: i16) -> LoadResult
             0 => (false, false),
             1 => (true, false),
             2 => (false, true),
-            ..0 => return Err(LoadError { kind: LoadErrorKind::NumberWasNegative, message: "Layer lock was negative".into() }),
-            3.. => return Err(LoadError { kind: LoadErrorKind::NumberOutOfBounds, message: "Layer lock was greater than 2".into() })
+            ..0 => {
+                return Err(LoadError {
+                    kind: LoadErrorKind::NumberWasNegative,
+                    message: "Layer lock was negative".into(),
+                });
+            }
+            3.. => {
+                return Err(LoadError {
+                    kind: LoadErrorKind::NumberOutOfBounds,
+                    message: "Layer lock was greater than 2".into(),
+                });
+            }
         };
         let volume = Volume::from_nbs(nbs_number(bytes, index)?)?;
         let pan = Pan::from_nbs(nbs_number(bytes, index)?)?;

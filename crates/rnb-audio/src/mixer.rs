@@ -24,7 +24,13 @@ impl Mixer {
                     (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
                 ),
                 y: point.y,
-                pan_as_mult: pan_gains(note.pan.combine_normalized(layer_data.get(point.y.to_usize()).map_or_default(|layer| layer.pan))),
+                pan_as_mult: pan_gains(
+                    note.pan.combine_normalized(
+                        layer_data
+                            .get(point.y.to_usize())
+                            .map_or_default(|layer| layer.pan),
+                    ),
+                ),
             })
             .collect();
         let lookback = sound_cache
@@ -32,8 +38,8 @@ impl Mixer {
             .values()
             .map(Vec::len)
             .max()
-            .unwrap_or_default().saturating_mul(2);
-
+            .unwrap_or_default()
+            .saturating_mul(2);
 
         Self {
             sound_cache,
@@ -49,7 +55,9 @@ impl Mixer {
         let stopping_point = offset.saturating_add(samples.len());
 
         let start_idx = self.notes.partition_point(|n| n.x_as_samples < start_point);
-        let end_idx = self.notes.partition_point(|n| n.x_as_samples <= stopping_point);
+        let end_idx = self
+            .notes
+            .partition_point(|n| n.x_as_samples <= stopping_point);
 
         let notes_to_reference = self.notes.get(start_idx..end_idx).unwrap_or(&[]);
 
@@ -66,16 +74,28 @@ impl Mixer {
                 })
                 .map(|(note_event, sound)| {
                     let mut sample = sound
-                        .get(i.saturating_add(offset).saturating_sub(note_event.x_as_samples))
+                        .get(
+                            i.saturating_add(offset)
+                                .saturating_sub(note_event.x_as_samples),
+                        )
                         .copied()
                         .unwrap_or_default();
                     sample *= note_event.note.volume.to_f32();
-                    sample *= self.layer_data.get(note_event.y.to_usize()).map_or(1.0, |layer| layer.volume.to_f32());
-                    (sample * note_event.pan_as_mult.0, sample * note_event.pan_as_mult.1)
+                    sample *= self
+                        .layer_data
+                        .get(note_event.y.to_usize())
+                        .map_or(1.0, |layer| layer.volume.to_f32());
+                    (
+                        sample * note_event.pan_as_mult.0,
+                        sample * note_event.pan_as_mult.1,
+                    )
                 })
-                .fold((0.0, 0.0), |(left_sum, right_sum), (left_sample, right_sample)| {
-                    (left_sum + left_sample, right_sum + right_sample)
-                });
+                .fold(
+                    (0.0, 0.0),
+                    |(left_sum, right_sum), (left_sample, right_sample)| {
+                        (left_sum + left_sample, right_sum + right_sample)
+                    },
+                );
         }
         offset > 480_000
     }

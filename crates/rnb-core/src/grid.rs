@@ -58,7 +58,10 @@ impl NoteGrid {
             })
     }
 
-    pub(crate) const fn from_vecs(notes: Vec<Option<TickNotes>>, layer_data: Vec<LayerData>) -> Self {
+    pub(crate) const fn from_vecs(
+        notes: Vec<Option<TickNotes>>,
+        layer_data: Vec<LayerData>,
+    ) -> Self {
         Self { notes, layer_data }
     }
 }

@@ -213,7 +213,7 @@ impl Pan {
     pub const fn from_nbs(pan: u8) -> Result<Self, NumberError> {
         match pan {
             0..=200 => Ok(Self(pan.wrapping_sub(100).cast_signed())),
-            _ => Err(NumberError::OutOfBounds)
+            _ => Err(NumberError::OutOfBounds),
         }
     }
 

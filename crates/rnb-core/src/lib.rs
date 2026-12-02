@@ -29,6 +29,6 @@ pub use song::Tempo;
 
 pub use grid::GridPoint;
 pub use grid::GridRect;
+pub use grid::LayerData;
 pub use grid::NoteGrid;
 pub use grid::TickNotes;
-pub use grid::LayerData;
