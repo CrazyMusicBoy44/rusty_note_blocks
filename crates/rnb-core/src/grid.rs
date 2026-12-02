@@ -14,6 +14,11 @@ impl NoteGrid {
             .as_ref()?
             .get_note_at(point.y)
     }
+
+    #[must_use]
+    pub const fn layer_data(&self) -> &Vec<LayerData> {
+        &self.layer_data
+    }
 }
 
 impl NoteGrid {
