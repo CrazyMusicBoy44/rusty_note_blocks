@@ -26,36 +26,52 @@ enum Action {
 }
 
 fn render_file(file: &PathBuf) -> Result<(), Error> {
-    let progress_bar = ProgressBar::new(2_400_000);
+    let length = 2_400_000;
+    let num_chunks = length / BUFFER_LENGTH;
 
     let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
     let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
-    println!("Song name is \"{}\"", song.metadata.name);
+    let progress_bar = ProgressBar::new(length as u64).with_style(
+        ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
+            .unwrap_or_else(|_| ProgressStyle::default_bar()),
+    ).with_message(format!("Mixing song {}", song.metadata.name));
     let mixer = Mixer::new(&song);
     let new_file = file.with_extension("wav");
 
     let mut writer =
-        WavWriter::create(new_file, WAV_SPEC).with_context(|| "Couldn't write file")?;
+        WavWriter::create(new_file.clone(), WAV_SPEC).with_context(|| "Couldn't write file")?;
 
-    let mut done = false;
-    let mut offset: usize = 0;
-    while !done {
-        let mut samples = [0.0; BUFFER_LENGTH * 2];
-        done = mixer.fill_samples_at_offset(offset, &mut samples);
-        for (i, sample) in samples.iter().enumerate() {
+    let chunks: Vec<Vec<f32>> = (0..=num_chunks).into_par_iter().map(|i| {
+        let mut samples = vec![0.0; BUFFER_LENGTH * 2];
+        mixer.fill_samples_at_offset(i.saturating_mul(BUFFER_LENGTH), &mut samples);
+        progress_bar.inc(u64::try_from(BUFFER_LENGTH).unwrap_or(u64::MAX));
+        samples
+    }).collect();
+
+    progress_bar.finish_and_clear();
+
+    // let progress_bar_2 = ProgressBar::new(length as u64).with_style(
+    //     ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
+    //         .unwrap_or_else(|_| ProgressStyle::default_bar()),
+    // ).with_message(format!("Writing to {}", new_file.display()));
+
+    for samples in chunks {
+        for sample in samples {
             writer
                 .write_sample(sample.to_i16_sample())
-                .with_context(|| format!("Sample {i} failed to write"))?;
+                .with_context(|| "Sample failed to write")?;
+            // progress_bar_2.inc(u64::try_from(BUFFER_LENGTH).unwrap_or(u64::MAX));
         }
-        progress_bar.inc(BUFFER_LENGTH as u64);
-        offset = offset.saturating_add(BUFFER_LENGTH);
     }
+
+    // progress_bar_2.finish_and_clear();
 
     writer
         .finalize()
         .with_context(|| "Finalizing file failed")?;
 
-    println!("Successfully wrote file");
+    println!("Successfully wrote {}", new_file.display());
+
     Ok(())
 }
 
