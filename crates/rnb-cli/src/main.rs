@@ -4,6 +4,7 @@ use hound::WavWriter;
 use indicatif::ProgressBar;
 use rnb_audio::Mixer;
 use std::{fs, path::PathBuf};
+use rayon::prelude::*;
 
 fn main() -> Result<(), Error> {
     let cli = Cli::parse();

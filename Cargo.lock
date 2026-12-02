@@ -3596,6 +3596,7 @@ dependencies = [
  "clap",
  "hound",
  "indicatif",
+ "rayon",
  "rnb-audio",
  "rnb-core",
 ]
