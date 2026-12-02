@@ -2,9 +2,9 @@ use anyhow::{Context, Error};
 use clap::{Parser, Subcommand};
 use hound::WavWriter;
 use indicatif::{ProgressBar, ProgressStyle};
+use rayon::prelude::*;
 use rnb_audio::Mixer;
 use std::{fs, path::PathBuf};
-use rayon::prelude::*;
 
 fn main() -> Result<(), Error> {
     let cli = Cli::parse();
@@ -15,17 +15,24 @@ fn main() -> Result<(), Error> {
             match () {
                 _ if path.is_file() => render_file(&path),
                 _ if path.is_dir() => {
-                    for sub_entry in fs::read_dir(path).with_context(|| "directory could not be read")? {
+                    for sub_entry in
+                        fs::read_dir(path).with_context(|| "directory could not be read")?
+                    {
                         let sub_path_maybe = sub_entry.map(|entry| entry.path());
-                        if let Ok(sub_path) = sub_path_maybe && sub_path.is_file() && sub_path.extension().is_some_and(|ext| ext.to_str() == Some("nbs")) {
+                        if let Ok(sub_path) = sub_path_maybe
+                            && sub_path.is_file()
+                            && sub_path
+                                .extension()
+                                .is_some_and(|ext| ext.to_str() == Some("nbs"))
+                        {
                             render_file(&sub_path)?;
                         }
                     }
                     Ok(())
                 }
-                _ => Err(Error::msg("Path invalid?"))
+                _ => Err(Error::msg("Path invalid?")),
             }
-        },
+        }
     }
 }
 
@@ -46,22 +53,27 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
 
     let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
     let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
-    let progress_bar = ProgressBar::new(length as u64).with_style(
-        ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
-            .unwrap_or_else(|_| ProgressStyle::default_bar()),
-    ).with_message(format!("Mixing song {}", song.metadata.name));
+    let progress_bar = ProgressBar::new(length as u64)
+        .with_style(
+            ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
+                .unwrap_or_else(|_| ProgressStyle::default_bar()),
+        )
+        .with_message(format!("Mixing song {}", song.metadata.name));
     let mixer = Mixer::new(&song);
     let new_file = file.with_extension("wav");
 
     let mut writer =
         WavWriter::create(new_file.clone(), WAV_SPEC).with_context(|| "Couldn't write file")?;
 
-    let chunks: Vec<Vec<f32>> = (0..=num_chunks).into_par_iter().map(|i| {
-        let mut samples = vec![0.0; BUFFER_LENGTH * 2];
-        mixer.fill_samples_at_offset(i.saturating_mul(BUFFER_LENGTH), &mut samples);
-        progress_bar.inc(u64::try_from(BUFFER_LENGTH).unwrap_or(u64::MAX));
-        samples
-    }).collect();
+    let chunks: Vec<Vec<f32>> = (0..=num_chunks)
+        .into_par_iter()
+        .map(|i| {
+            let mut samples = vec![0.0; BUFFER_LENGTH * 2];
+            mixer.fill_samples_at_offset(i.saturating_mul(BUFFER_LENGTH), &mut samples);
+            progress_bar.inc(u64::try_from(BUFFER_LENGTH).unwrap_or(u64::MAX));
+            samples
+        })
+        .collect();
 
     progress_bar.finish_and_clear();
 
