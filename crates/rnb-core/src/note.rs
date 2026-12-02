@@ -124,7 +124,7 @@ pub struct Volume(u16);
 impl Volume {
     #[must_use]
     pub fn to_f32(&self) -> f32 {
-        f32::from(self.0) / 65536.0
+        f32::from(self.0) / 65535.0
     }
 
     /// Returns a [`U0F16`] that represents the velocity given in the format that nbs uses
