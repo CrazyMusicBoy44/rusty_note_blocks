@@ -22,6 +22,7 @@ impl Mixer {
                 x_as_samples: round_f64_to_usize(
                     (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
                 ),
+                y: point.y,
                 pan_as_mult: pan_gains(note.pan.normalized()),
             })
             .collect();
@@ -124,6 +125,7 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
 #[derive(Clone, Copy, Debug)]
 struct NoteEvent {
     x_as_samples: usize,
+    y: u32,
     note: Note,
     pan_as_mult: (f32, f32),
 }
