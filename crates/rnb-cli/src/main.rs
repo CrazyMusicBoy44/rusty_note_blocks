@@ -49,11 +49,12 @@ enum Action {
 
 fn render_file(file: &PathBuf) -> Result<(), Error> {
     let length = 2_400_000;
+    let length_u64 = 2_400_000;
     let num_chunks = length / BUFFER_LENGTH;
 
     let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
     let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
-    let progress_bar = ProgressBar::new(length as u64)
+    let progress_bar = ProgressBar::new(length_u64)
         .with_style(
             ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
                 .unwrap_or_else(|_| ProgressStyle::default_bar()),
@@ -70,7 +71,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
         .map(|i| {
             let mut samples = vec![0.0; BUFFER_LENGTH * 2];
             mixer.fill_samples_at_offset(i.saturating_mul(BUFFER_LENGTH), &mut samples);
-            progress_bar.inc(u64::try_from(BUFFER_LENGTH).unwrap_or(u64::MAX));
+            progress_bar.inc(BUFFER_LENGTH_U64);
             samples
         })
         .collect();
@@ -87,7 +88,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
             writer
                 .write_sample(sample.to_i16_sample())
                 .with_context(|| "Sample failed to write")?;
-            // progress_bar_2.inc(u64::try_from(BUFFER_LENGTH).unwrap_or(u64::MAX));
+            // progress_bar_2.inc(BUFFER_LENGTH_U64);
         }
     }
 
@@ -110,6 +111,7 @@ const WAV_SPEC: hound::WavSpec = hound::WavSpec {
 };
 
 const BUFFER_LENGTH: usize = 8096;
+const BUFFER_LENGTH_U64: u64 = 8096;
 
 trait F32SampleToI16 {
     fn to_i16_sample(&self) -> i16;
