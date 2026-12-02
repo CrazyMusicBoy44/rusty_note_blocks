@@ -60,10 +60,11 @@ impl Mixer {
                     ))
                 })
                 .map(|(note_event, sound)| {
-                    let sample = sound
+                    let mut sample = sound
                         .get(i.saturating_add(offset).saturating_sub(note_event.position))
                         .copied()
                         .unwrap_or_default();
+                    sample *= note_event.note.volume.to_f32();
                     (sample * note_event.pan_as_mult.0, sample * note_event.pan_as_mult.1)
                 })
                 .fold((0.0, 0.0), |(left_sum, right_sum), (left_sample, right_sample)| {
