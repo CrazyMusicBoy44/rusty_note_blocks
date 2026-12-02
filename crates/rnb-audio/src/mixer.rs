@@ -19,7 +19,7 @@ impl Mixer {
             .iter()
             .map(|(point, note)| NoteEvent {
                 note,
-                position: round_f64_to_usize(
+                x_as_samples: round_f64_to_usize(
                     (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
                 ),
                 pan_as_mult: pan_gains(note.pan.normalized()),
@@ -47,8 +47,8 @@ impl Mixer {
         let start_point = offset.saturating_sub(self.lookback);
         let stopping_point = offset.saturating_add(samples.len());
 
-        let start_idx = self.notes.partition_point(|n| n.position < start_point);
-        let end_idx = self.notes.partition_point(|n| n.position <= stopping_point);
+        let start_idx = self.notes.partition_point(|n| n.x_as_samples < start_point);
+        let end_idx = self.notes.partition_point(|n| n.x_as_samples <= stopping_point);
 
         let notes_to_reference = self.notes.get(start_idx..end_idx).unwrap_or(&[]);
 
@@ -65,7 +65,7 @@ impl Mixer {
                 })
                 .map(|(note_event, sound)| {
                     let mut sample = sound
-                        .get(i.saturating_add(offset).saturating_sub(note_event.position))
+                        .get(i.saturating_add(offset).saturating_sub(note_event.x_as_samples))
                         .copied()
                         .unwrap_or_default();
                     sample *= note_event.note.volume.to_f32();
@@ -123,7 +123,7 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
 
 #[derive(Clone, Copy, Debug)]
 struct NoteEvent {
-    position: usize,
+    x_as_samples: usize,
     note: Note,
     pan_as_mult: (f32, f32),
 }
