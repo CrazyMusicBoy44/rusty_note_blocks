@@ -14,6 +14,7 @@ impl Mixer {
     #[must_use]
     pub fn new(song: &Song) -> Self {
         let sound_cache = SoundCache::new(&song.instruments);
+        let layer_data = song.notes.layer_data().clone();
         let notes = song
             .notes
             .iter()
@@ -23,7 +24,7 @@ impl Mixer {
                     (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
                 ),
                 y: point.y,
-                pan_as_mult: pan_gains(note.pan.normalized()),
+                pan_as_mult: pan_gains(note.pan.combine_normalized(layer_data.get(point.y.to_usize()).map_or_default(|layer| layer.pan))),
             })
             .collect();
         let lookback = sound_cache
@@ -33,7 +34,6 @@ impl Mixer {
             .max()
             .unwrap_or_default().saturating_mul(2);
 
-        let layer_data = song.notes.layer_data().clone();
 
         Self {
             sound_cache,
