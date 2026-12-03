@@ -1,6 +1,8 @@
 use std::{io::Cursor, num::NonZeroU32};
 
-use rnb_core::{InstrumentIndex, Instruments, LayerData, NUM_VANILLA_INSTRUMENTS, Note, Song, ToUsize};
+use rnb_core::{
+    InstrumentIndex, Instruments, LayerData, NUM_VANILLA_INSTRUMENTS, Note, Song, ToUsize,
+};
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
@@ -9,7 +11,6 @@ pub struct Mixer {
     layer_data: Vec<LayerData>,
     longest_sound_length: usize,
     song_length: usize,
-
 }
 
 impl Mixer {
@@ -28,7 +29,9 @@ impl Mixer {
                 y: point.y,
                 instrument_index: match note.instrument_index {
                     InstrumentIndex::Vanilla { index } => usize::from(index.get() - 1),
-                    InstrumentIndex::Custom { index } => usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS,
+                    InstrumentIndex::Custom { index } => {
+                        usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
+                    }
                 },
                 pan_as_mult: pan_gains(
                     note.pan.combine_normalized(
@@ -54,8 +57,14 @@ impl Mixer {
             .unwrap_or_default()
             .saturating_mul(2);
 
-        #[allow(clippy::as_conversions, clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
-        let song_length = (f64::from(song.notes.width()) * 48000.0 / song.metadata.tempo.as_tps() + longest_sound_length as f64) as usize;
+        #[allow(
+            clippy::as_conversions,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            clippy::cast_precision_loss
+        )]
+        let song_length = (f64::from(song.notes.width()) * 48000.0 / song.metadata.tempo.as_tps()
+            + longest_sound_length as f64) as usize;
 
         Self {
             sound_cache,
@@ -84,9 +93,7 @@ impl Mixer {
                 .filter_map(|note_event| {
                     Some((
                         note_event,
-                        self.sound_cache
-                            .sounds
-                            .get(note_event.instrument_index)?,
+                        self.sound_cache.sounds.get(note_event.instrument_index)?,
                     ))
                 })
                 .map(|(note_event, sound)| {
@@ -126,7 +133,6 @@ impl Mixer {
     pub const fn longest_in_samples(&self) -> usize {
         self.longest_sound_length
     }
-
 }
 
 #[derive(Default)]
