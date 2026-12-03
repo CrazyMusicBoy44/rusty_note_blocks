@@ -69,7 +69,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
         .map(|i| {
             let mut samples = vec![0.0; BUFFER_LENGTH * 2];
             mixer.fill_samples_at_offset(i.saturating_mul(BUFFER_LENGTH), &mut samples);
-            progress_bar.inc(BUFFER_LENGTH_U64);
+            progress_bar.inc(BUFFER_LENGTH.to_u64());
             samples
         })
         .collect();
@@ -109,7 +109,6 @@ const WAV_SPEC: hound::WavSpec = hound::WavSpec {
 };
 
 const BUFFER_LENGTH: usize = 8096;
-const BUFFER_LENGTH_U64: u64 = 8096;
 
 trait F32SampleToI16 {
     fn to_i16_sample(&self) -> i16;
