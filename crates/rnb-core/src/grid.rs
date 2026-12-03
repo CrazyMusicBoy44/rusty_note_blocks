@@ -28,9 +28,7 @@ impl NoteGrid {
             .and_then(|a| u32::try_from(a).ok())
             .map_or(u32::MAX, |i| i.saturating_add(1))
     }
-}
 
-impl NoteGrid {
     #[must_use]
     pub fn notes_between(&self, rect: GridRect) -> Vec<(GridPoint, Note)> {
         let len = self.notes.len();
