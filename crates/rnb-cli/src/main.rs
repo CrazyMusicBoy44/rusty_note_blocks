@@ -48,25 +48,23 @@ enum Action {
 }
 
 fn render_file(file: &PathBuf) -> Result<(), Error> {
-    let length = 2_400_000;
-    let length_u64 = 2_400_000;
-    let num_chunks = length / BUFFER_LENGTH;
-
     let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
     let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
-    let progress_bar = ProgressBar::new(length_u64)
+    let mixer = Mixer::new(&song);
+    let progress_bar = ProgressBar::new(mixer.length_in_samples().to_u64())
         .with_style(
             ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
                 .unwrap_or_else(|_| ProgressStyle::default_bar()),
         )
         .with_message(format!("Mixing song {}", song.metadata.name));
-    let mixer = Mixer::new(&song);
+    println!("length is {}", mixer.length_in_samples());
+    println!("length of longest sound is {}", mixer.longest_in_samples());
     let new_file = file.with_extension("wav");
 
     let mut writer =
         WavWriter::create(new_file.clone(), WAV_SPEC).with_context(|| "Couldn't write file")?;
 
-    let chunks: Vec<Vec<f32>> = (0..=num_chunks)
+    let chunks: Vec<Vec<f32>> = (0..=(mixer.length_in_samples() / BUFFER_LENGTH))
         .into_par_iter()
         .map(|i| {
             let mut samples = vec![0.0; BUFFER_LENGTH * 2];
