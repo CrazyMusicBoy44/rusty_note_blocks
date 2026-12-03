@@ -32,3 +32,5 @@ pub use grid::GridRect;
 pub use grid::LayerData;
 pub use grid::NoteGrid;
 pub use grid::TickNotes;
+
+pub use vanilla_instrument::NUM_VANILLA_INSTRUMENTS;

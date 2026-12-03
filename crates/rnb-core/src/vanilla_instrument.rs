@@ -1,5 +1,7 @@
 use crate::{Instrument, Pitch, RawImage, RawSound};
 
+pub const NUM_VANILLA_INSTRUMENTS: usize = 20;
+
 macro_rules! include_vanilla_instrument {
     ($name:expr, $pitch:expr, $file:expr) => {
         Instrument {
