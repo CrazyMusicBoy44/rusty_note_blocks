@@ -36,17 +36,6 @@ fn main() -> Result<(), Error> {
     }
 }
 
-#[derive(Parser)]
-struct Cli {
-    #[command(subcommand)]
-    action: Action,
-}
-
-#[derive(Subcommand)]
-enum Action {
-    Render { file: Option<PathBuf> },
-}
-
 fn render_file(file: &PathBuf) -> Result<(), Error> {
     let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
     let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
@@ -130,4 +119,15 @@ impl ToU64 for usize {
     fn to_u64(&self) -> u64 {
         *self as u64
     }
+}
+
+#[derive(Parser)]
+struct Cli {
+    #[command(subcommand)]
+    action: Action,
+}
+
+#[derive(Subcommand)]
+enum Action {
+    Render { file: Option<PathBuf> },
 }
