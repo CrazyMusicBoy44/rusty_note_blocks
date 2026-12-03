@@ -1,6 +1,6 @@
-use std::{collections::HashMap, io::Cursor, num::NonZeroU32};
+use std::{io::Cursor, num::NonZeroU32};
 
-use rnb_core::{InstrumentIndex, Instruments, LayerData, Note, Song, ToUsize};
+use rnb_core::{InstrumentIndex, Instruments, LayerData, NUM_VANILLA_INSTRUMENTS, Note, Song, ToUsize};
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
@@ -24,6 +24,10 @@ impl Mixer {
                     (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
                 ),
                 y: point.y,
+                instrument_index: match note.instrument_index {
+                    InstrumentIndex::Vanilla { index } => usize::from(index.get() - 1),
+                    InstrumentIndex::Custom { index } => usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS,
+                },
                 pan_as_mult: pan_gains(
                     note.pan.combine_normalized(
                         layer_data
@@ -42,7 +46,7 @@ impl Mixer {
             .collect();
         let lookback = sound_cache
             .sounds
-            .values()
+            .iter()
             .map(Vec::len)
             .max()
             .unwrap_or_default()
@@ -76,7 +80,7 @@ impl Mixer {
                         note_event,
                         self.sound_cache
                             .sounds
-                            .get(&note_event.note.instrument_index)?,
+                            .get(note_event.instrument_index)?,
                     ))
                 })
                 .map(|(note_event, sound)| {
@@ -110,16 +114,15 @@ impl Mixer {
 
 #[derive(Default)]
 pub struct SoundCache {
-    sounds: HashMap<InstrumentIndex, Vec<f32>>,
+    sounds: Vec<Vec<f32>>,
 }
 
 impl SoundCache {
     #[must_use]
     pub fn new(instruments: &Instruments) -> Self {
-        let mut sounds = HashMap::new();
-        for (index, instrument) in instruments.iter() {
-            sounds.insert(
-                index,
+        let mut sounds = Vec::new();
+        for (_index, instrument) in instruments.iter() {
+            sounds.push(
                 decode_audio(instrument.raw_sound.as_byte_ref())
                     .map_err(|err| println!("{err} for sound {}", instrument.name))
                     .unwrap_or_default(),
@@ -155,6 +158,7 @@ struct NoteEvent {
     x_as_samples: usize,
     y: u32,
     note: Note,
+    instrument_index: usize,
     pan_as_mult: (f32, f32),
     pitch_as_mult: f32,
 }
