@@ -47,6 +47,10 @@ impl Mixer {
                         .map_or_default(|inst| inst.pitch_center.to_f32()))
                     / 12.0)
                     .exp2(),
+                volume_as_mult: note.volume.to_f32() * layer_data
+                    .get(point.y.to_usize())
+                    .map_or_default(|layer| layer.volume.to_f32()),
+
             })
             .collect();
         let longest_sound_length = sound_cache
@@ -104,11 +108,7 @@ impl Mixer {
                                 * note_event.pitch_as_mult,
                         )
                         .unwrap_or_default();
-                    sample *= note_event.note.volume.to_f32();
-                    sample *= self
-                        .layer_data
-                        .get(note_event.y.to_usize())
-                        .map_or(1.0, |layer| layer.volume.to_f32());
+                    sample *= note_event.volume_as_mult;
                     (
                         sample * note_event.pan_as_mult.0,
                         sample * note_event.pan_as_mult.1,
@@ -184,6 +184,7 @@ struct NoteEvent {
     instrument_index: usize,
     pan_as_mult: (f32, f32),
     pitch_as_mult: f32,
+    volume_as_mult: f32,
 }
 
 #[expect(
