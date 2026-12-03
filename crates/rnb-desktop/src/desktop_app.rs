@@ -1,5 +1,5 @@
 use crate::platform::DesktopPlatform;
-use rnb_core::nbs::load_from_bytes;
+use rnb_core::{LoadError, nbs::load_from_bytes};
 use rnb_gui::Gui;
 
 pub struct DesktopApp {
@@ -31,7 +31,10 @@ pub fn run() -> eframe::Result {
         eframe::NativeOptions::default(),
         Box::new(|creation_context| {
             Ok(Box::new(
-                DesktopApp::new(creation_context).expect("did not recieve a valid song"),
+                DesktopApp::new(creation_context).ok_or_else(|| eframe::Error::AppCreation(Box::new(LoadError::new(
+                                rnb_core::LoadErrorKind::ShouldNotBePossible,
+                                "Error when creating desktop app"
+                ))))?,
             ))
         }),
     )
