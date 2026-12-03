@@ -53,7 +53,7 @@ impl Mixer {
             .max()
             .unwrap_or_default()
             .saturating_mul(2);
-        let song_length = song.notes.width().to_usize().saturating_add(longest_sound_length);
+        let song_length = song.notes.width().to_usize().saturating_mul(48000).saturating_add(longest_sound_length);
 
         Self {
             sound_cache,
