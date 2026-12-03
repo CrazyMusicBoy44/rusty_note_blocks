@@ -1,10 +1,10 @@
-use crate::{InstrumentIndex, Note, vanilla_instrument::vanilla_instruments};
+use crate::{InstrumentIndex, Note, Pitch, vanilla_instrument::vanilla_instruments};
 use std::{borrow::Cow, num::NonZeroU16};
 
 #[derive(Clone, Debug)]
 pub struct Instrument {
     pub name: String,
-    pub pitch_center: f32,
+    pub pitch_center: Pitch,
     pub raw_image: RawImage,
     pub raw_sound: RawSound,
 }
