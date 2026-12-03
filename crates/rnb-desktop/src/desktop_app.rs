@@ -8,13 +8,13 @@ pub struct DesktopApp {
 
 impl DesktopApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Option<Self> {
-        let file = rfd::FileDialog::new()
+        let song_bytes = rfd::FileDialog::new()
             .pick_file()
-            .and_then(|path| std::fs::read(path).ok());
-        let song_bytes = load_from_bytes(&file?).ok()?;
+            .and_then(|path| std::fs::read(path).ok())?;
+        let song = load_from_bytes(&song_bytes).ok()?;
 
         Some(Self {
-            app_ui: Gui::new(&cc.egui_ctx, song_bytes),
+            app_ui: Gui::new(&cc.egui_ctx, song),
         })
     }
 }
