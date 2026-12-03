@@ -123,3 +123,14 @@ impl F32SampleToI16 for f32 {
         (*self * Self::from(i16::MAX)) as i16
     }
 }
+
+trait ToU64 {
+    fn to_u64(&self) -> u64;
+}
+
+impl ToU64 for usize {
+    #[allow(clippy::as_conversions)]
+    fn to_u64(&self) -> u64 {
+        *self as u64
+    }
+}
