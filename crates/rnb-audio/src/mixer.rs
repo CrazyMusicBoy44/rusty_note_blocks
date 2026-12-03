@@ -31,6 +31,7 @@ impl Mixer {
                             .map_or_default(|layer| layer.pan),
                     ),
                 ),
+                pitch_as_mult: ((song.instruments.get_instrument_from_note(note).map_or_default(|inst| inst.pitch_center.to_f32()) - note.pitch.to_f32()) / 12.0).exp2(),
             })
             .collect();
         let lookback = sound_cache
@@ -149,6 +150,7 @@ struct NoteEvent {
     y: u32,
     note: Note,
     pan_as_mult: (f32, f32),
+    pitch_as_mult: f32,
 }
 
 #[expect(
