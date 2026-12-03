@@ -168,3 +168,26 @@ pub fn pan_gains(normalized_pan: f32) -> (f32, f32) {
     let (right, left) = angle.sin_cos();
     (left, right)
 }
+
+trait Interpolable<T> {
+    fn get_interpolated(&self, index: f32) -> Option<T>;
+}
+
+impl Interpolable<f32> for Vec<f32> {
+    fn get_interpolated(&self, index: f32) -> Option<f32> {
+        if index < 0.0 || index.is_nan() {
+            return None;
+        }
+
+        let floor = index.floor() as usize;
+        let fract = index.fract();
+
+        let before = *self.get(floor)?;
+        if fract == 0.0 {
+            return Some(before);
+        }
+        let after = *self.get(floor.saturating_add(1))?;
+        #[allow(clippy::suboptimal_flops)]
+        Some(before + fract * (after - before))
+    }
+}
