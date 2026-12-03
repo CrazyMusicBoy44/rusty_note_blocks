@@ -47,10 +47,10 @@ impl Mixer {
                         .map_or_default(|inst| inst.pitch_center.to_f32()))
                     / 12.0)
                     .exp2(),
-                volume_as_mult: note.volume.to_f32() * layer_data
-                    .get(point.y.to_usize())
-                    .map_or_default(|layer| layer.volume.to_f32()),
-
+                volume_as_mult: note.volume.to_f32()
+                    * layer_data
+                        .get(point.y.to_usize())
+                        .map_or_default(|layer| layer.volume.to_f32()),
             })
             .collect();
         let longest_sound_length = sound_cache
