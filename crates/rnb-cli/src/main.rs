@@ -10,7 +10,11 @@ fn main() -> Result<(), Error> {
     let cli = Cli::parse();
 
     match cli.action {
-        Action::Render { file } => {
+        Action::Render { file, output } => {
+            if let Some(output_pathbuf) = output {
+                println!("{}", output_pathbuf.display());
+            }
+
             let path = file.unwrap_or_else(|| PathBuf::from("."));
             match () {
                 () if path.is_file() => render_file(&path),
@@ -129,5 +133,10 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Action {
-    Render { file: Option<PathBuf> },
+    Render {
+        file: Option<PathBuf>,
+
+        #[arg(long, short)]
+        output: Option<PathBuf>,
+    },
 }
