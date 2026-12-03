@@ -8,7 +8,7 @@ pub struct Mixer {
     notes: Vec<NoteEvent>,
     layer_data: Vec<LayerData>,
     lookback: usize,
-    length: usize,
+    song_length: usize,
 
 }
 
@@ -46,21 +46,21 @@ impl Mixer {
                     .exp2(),
             })
             .collect();
-        let lookback = sound_cache
+        let longest_sound_length = sound_cache
             .sounds
             .iter()
             .map(Vec::len)
             .max()
             .unwrap_or_default()
             .saturating_mul(2);
-        let length = song.notes.width().to_usize().saturating_add(lookback);
+        let song_length = song.notes.width().to_usize().saturating_add(longest_sound_length);
 
         Self {
             sound_cache,
             notes,
             layer_data,
-            lookback,
-            length,
+            lookback: longest_sound_length,
+            song_length,
         }
     }
 
