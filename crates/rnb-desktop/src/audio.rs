@@ -1,12 +1,11 @@
 pub struct DesktopAudio {
-    _device: tinyaudio::OutputDevice,
+    _device: Option<tinyaudio::OutputDevice>,
 }
 
 impl DesktopAudio {
     pub fn new() -> Self {
         Self {
-            _device: tinyaudio::run_output_device(OUTPUT_PARAMS, |_samples| {})
-                .expect("output device wasn't made i guess"),
+            _device: tinyaudio::run_output_device(OUTPUT_PARAMS, |_samples| {}).ok(),
         }
     }
 }
