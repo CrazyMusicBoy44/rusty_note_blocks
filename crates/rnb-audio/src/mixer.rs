@@ -53,7 +53,9 @@ impl Mixer {
             .max()
             .unwrap_or_default()
             .saturating_mul(2);
-        let song_length = song.notes.width().to_usize().saturating_mul(48000).saturating_add(longest_sound_length);
+
+        #[allow(clippy::as_conversions, clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
+        let song_length = (f64::from(song.notes.width()) * 48000.0 / song.metadata.tempo.as_tps() + longest_sound_length as f64) as usize;
 
         Self {
             sound_cache,
