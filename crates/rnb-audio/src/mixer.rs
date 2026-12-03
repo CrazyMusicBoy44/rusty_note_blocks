@@ -7,7 +7,7 @@ pub struct Mixer {
     sound_cache: SoundCache,
     notes: Vec<NoteEvent>,
     layer_data: Vec<LayerData>,
-    lookback: usize,
+    longest_sound_length: usize,
     song_length: usize,
 
 }
@@ -59,14 +59,14 @@ impl Mixer {
             sound_cache,
             notes,
             layer_data,
-            lookback: longest_sound_length,
+            longest_sound_length,
             song_length,
         }
     }
 
     /// Returns true to indicate that the song is done before or within this buffer
     pub fn fill_samples_at_offset(&self, offset: usize, samples: &mut [f32]) -> bool {
-        let start_point = offset.saturating_sub(self.lookback);
+        let start_point = offset.saturating_sub(self.longest_sound_length);
         let stopping_point = offset.saturating_add(samples.len());
 
         let start_idx = self.notes.partition_point(|n| n.x_as_samples < start_point);
@@ -122,7 +122,7 @@ impl Mixer {
 
     #[must_use]
     pub const fn longest_in_samples(&self) -> usize {
-        self.lookback
+        self.longest_sound_length
     }
 
 }
