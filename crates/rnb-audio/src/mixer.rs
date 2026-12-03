@@ -179,6 +179,7 @@ impl Interpolable<f32> for Vec<f32> {
             return None;
         }
 
+        #[allow(clippy::as_conversions, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let floor = index.floor() as usize;
         let fract = index.fract();
 
