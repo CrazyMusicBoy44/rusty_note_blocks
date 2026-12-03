@@ -31,7 +31,7 @@ impl Mixer {
                             .map_or_default(|layer| layer.pan),
                     ),
                 ),
-                pitch_as_mult: ((song.instruments.get_instrument_from_note(note).map_or_default(|inst| inst.pitch_center.to_f32()) - note.pitch.to_f32()) / 12.0).exp2(),
+                pitch_as_mult: ((note.pitch.to_f32() - song.instruments.get_instrument_from_note(note).map_or_default(|inst| inst.pitch_center.to_f32())) / 12.0).exp2(),
             })
             .collect();
         let lookback = sound_cache
@@ -75,11 +75,9 @@ impl Mixer {
                 })
                 .map(|(note_event, sound)| {
                     let mut sample = sound
-                        .get(
-                            i.saturating_add(offset)
-                                .saturating_sub(note_event.x_as_samples),
+                        .get_interpolated(
+                            (i.lossy_to_f32() + offset.lossy_to_f32() - note_event.x_as_samples.lossy_to_f32()) * note_event.pitch_as_mult
                         )
-                        .copied()
                         .unwrap_or_default();
                     sample *= note_event.note.volume.to_f32();
                     sample *= self
@@ -192,5 +190,16 @@ impl Interpolable<f32> for Vec<f32> {
         let after = *self.get(floor.saturating_add(1))?;
         #[allow(clippy::suboptimal_flops)]
         Some(before + fract * (after - before))
+    }
+}
+
+trait LossyToF32 {
+    fn lossy_to_f32(&self) -> f32;
+}
+
+impl LossyToF32 for usize {
+    #[allow(clippy::cast_precision_loss, clippy::as_conversions)]
+    fn lossy_to_f32(&self) -> f32 {
+        *self as f32
     }
 }
