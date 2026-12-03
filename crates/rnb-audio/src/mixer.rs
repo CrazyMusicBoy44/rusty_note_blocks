@@ -119,6 +119,12 @@ impl Mixer {
     pub const fn length_in_samples(&self) -> usize {
         self.song_length
     }
+
+    #[must_use]
+    pub const fn longest_in_samples(&self) -> usize {
+        self.lookback
+    }
+
 }
 
 #[derive(Default)]
