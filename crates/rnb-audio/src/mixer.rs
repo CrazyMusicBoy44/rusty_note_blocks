@@ -112,7 +112,7 @@ impl Mixer {
                     },
                 );
         }
-        offset > 2_400_000
+        offset > self.song_length
     }
 
     #[must_use]
