@@ -19,6 +19,11 @@ impl NoteGrid {
     pub const fn layer_data(&self) -> &Vec<LayerData> {
         &self.layer_data
     }
+
+    #[must_use]
+    pub fn width(&self) -> u32 {
+        u32::try_from(self.notes.len()).unwrap_or(u32::MAX)
+    }
 }
 
 impl NoteGrid {
