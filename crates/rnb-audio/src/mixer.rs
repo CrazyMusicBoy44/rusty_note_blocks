@@ -114,6 +114,11 @@ impl Mixer {
         }
         offset > 2_400_000
     }
+
+    #[must_use]
+    pub const fn length_in_samples(&self) -> usize {
+        self.song_length
+    }
 }
 
 #[derive(Default)]
