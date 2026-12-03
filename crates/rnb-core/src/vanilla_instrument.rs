@@ -1,4 +1,4 @@
-use crate::{Instrument, RawImage, RawSound, Pitch};
+use crate::{Instrument, Pitch, RawImage, RawSound};
 
 macro_rules! include_vanilla_instrument {
     ($name:expr, $pitch:expr, $file:expr) => {

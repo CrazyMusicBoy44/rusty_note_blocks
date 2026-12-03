@@ -43,10 +43,12 @@ fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments>
 
         let custom_instrument = Instrument {
             name: custom_instrument_name,
-            pitch_center: Pitch::from(u8::try_from(custom_instrument_key).map_err(|_| LoadError::new(
-                        LoadErrorKind::NumberWasNegative,
-                        "Custom Instrument key was negative",
-            ))?),
+            pitch_center: Pitch::from(u8::try_from(custom_instrument_key).map_err(|_| {
+                LoadError::new(
+                    LoadErrorKind::NumberWasNegative,
+                    "Custom Instrument key was negative",
+                )
+            })?),
             raw_image: RawImage::default(),
             raw_sound: RawSound::default(),
         };

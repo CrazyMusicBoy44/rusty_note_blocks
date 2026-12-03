@@ -31,7 +31,13 @@ impl Mixer {
                             .map_or_default(|layer| layer.pan),
                     ),
                 ),
-                pitch_as_mult: ((note.pitch.to_f32() - song.instruments.get_instrument_from_note(note).map_or_default(|inst| inst.pitch_center.to_f32())) / 12.0).exp2(),
+                pitch_as_mult: ((note.pitch.to_f32()
+                    - song
+                        .instruments
+                        .get_instrument_from_note(note)
+                        .map_or_default(|inst| inst.pitch_center.to_f32()))
+                    / 12.0)
+                    .exp2(),
             })
             .collect();
         let lookback = sound_cache
@@ -76,7 +82,9 @@ impl Mixer {
                 .map(|(note_event, sound)| {
                     let mut sample = sound
                         .get_interpolated(
-                            (i.lossy_to_f32() + offset.lossy_to_f32() - note_event.x_as_samples.lossy_to_f32()) * note_event.pitch_as_mult
+                            (i.lossy_to_f32() + offset.lossy_to_f32()
+                                - note_event.x_as_samples.lossy_to_f32())
+                                * note_event.pitch_as_mult,
                         )
                         .unwrap_or_default();
                     sample *= note_event.note.volume.to_f32();
@@ -179,7 +187,11 @@ impl Interpolable<f32> for Vec<f32> {
             return None;
         }
 
-        #[allow(clippy::as_conversions, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        #[allow(
+            clippy::as_conversions,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
         let floor = index.floor() as usize;
         let fract = index.fract();
 
