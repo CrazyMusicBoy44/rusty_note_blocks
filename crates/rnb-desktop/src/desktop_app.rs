@@ -30,12 +30,14 @@ pub fn run() -> eframe::Result {
         "Rusty Note Blocks Desktop",
         eframe::NativeOptions::default(),
         Box::new(|creation_context| {
-            Ok(Box::new(
-                DesktopApp::new(creation_context).ok_or_else(|| eframe::Error::AppCreation(Box::new(LoadError::new(
-                                rnb_core::LoadErrorKind::ShouldNotBePossible,
-                                "Error when creating desktop app"
-                ))))?,
-            ))
+            Ok(Box::new(DesktopApp::new(creation_context).ok_or_else(
+                || {
+                    eframe::Error::AppCreation(Box::new(LoadError::new(
+                        rnb_core::LoadErrorKind::ShouldNotBePossible,
+                        "Error when creating desktop app",
+                    )))
+                },
+            )?))
         }),
     )
 }
