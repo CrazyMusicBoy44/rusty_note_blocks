@@ -22,11 +22,11 @@ impl NoteGrid {
 
     #[must_use]
     pub fn width(&self) -> u32 {
-        let last_len = self.notes.iter().rposition(Option::is_some);
-
-        last_len
+        self.notes
+            .iter()
+            .rposition(Option::is_some)
             .and_then(|a| u32::try_from(a).ok())
-            .map_or(u32::MAX, |i| i.saturating_add(1))
+            .map_or(0, |i| i.saturating_add(1))
     }
 
     #[must_use]
