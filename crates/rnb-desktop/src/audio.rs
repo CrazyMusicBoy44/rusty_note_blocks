@@ -8,10 +8,10 @@ pub struct DesktopAudio {
 }
 
 impl DesktopAudio {
-    pub fn new(_mixer: Mixer) -> Self {
+    pub fn new(mixer: Mixer) -> Self {
         Self {
             _device: run_output_device(OUTPUT_PARAMS, |_samples| {}).ok(),
-            _mixer,
+            _mixer: mixer,
         }
     }
 }

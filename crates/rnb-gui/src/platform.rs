@@ -1,10 +1,10 @@
-use rnb_core::Song;
+use rnb_audio::Mixer;
 
 use crate::AudioSession;
 
 pub trait Platform {
     type AudioSession: AudioSession;
 
-    fn create_audio_session(&self, song: &Song) -> Self::AudioSession;
+    fn create_audio_session(&self, mixer: Mixer) -> Self::AudioSession;
     fn pick_file(&self) -> Option<(String, Vec<u8>)>;
 }
