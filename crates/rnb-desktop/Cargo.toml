@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 eframe = "0.37.0"
 rfd = "0.18.0"
+rnb-audio = { version = "0.1.0", path = "../rnb-audio" }
 rnb-core = { version = "0.1.0", path = "../rnb-core" }
 # eframe = { git = "https://github.com/emilk/egui", branch = "main" }
 rnb-gui = { version = "0.1.0", path = "../rnb-gui" }
