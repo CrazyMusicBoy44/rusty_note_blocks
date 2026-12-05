@@ -1,11 +1,15 @@
+use rnb_audio::Mixer;
+
 pub struct DesktopAudio {
     _device: Option<tinyaudio::OutputDevice>,
+    _mixer: Mixer,
 }
 
 impl DesktopAudio {
-    pub fn new() -> Self {
+    pub fn new(_mixer: Mixer) -> Self {
         Self {
             _device: tinyaudio::run_output_device(OUTPUT_PARAMS, |_samples| {}).ok(),
+            _mixer,
         }
     }
 }
