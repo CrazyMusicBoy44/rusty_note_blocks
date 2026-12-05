@@ -1,5 +1,8 @@
+use std::fs;
 use crate::platform::DesktopPlatform;
-use rnb_core::{LoadError, nbs::load_from_bytes};
+use eframe::{CreationContext, Error, Frame, NativeOptions, egui::Ui};
+use rfd::FileDialog;
+use rnb_core::{LoadError, LoadErrorKind, nbs::load_from_bytes};
 use rnb_gui::Gui;
 
 pub struct DesktopApp {
@@ -7,10 +10,10 @@ pub struct DesktopApp {
 }
 
 impl DesktopApp {
-    pub fn new(cc: &eframe::CreationContext<'_>) -> Option<Self> {
-        let song_bytes = rfd::FileDialog::new()
+    pub fn new(cc: &CreationContext<'_>) -> Option<Self> {
+        let song_bytes = FileDialog::new()
             .pick_file()
-            .and_then(|path| std::fs::read(path).ok())?;
+            .and_then(|path| fs::read(path).ok())?;
         let song = load_from_bytes(&song_bytes).ok()?;
 
         Some(Self {
@@ -20,7 +23,7 @@ impl DesktopApp {
 }
 
 impl eframe::App for DesktopApp {
-    fn ui(&mut self, ui: &mut eframe::egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
         self.app_ui.show(ui, DesktopPlatform {});
     }
 }
@@ -28,12 +31,12 @@ impl eframe::App for DesktopApp {
 pub fn run() -> eframe::Result {
     eframe::run_native(
         "Rusty Note Blocks Desktop",
-        eframe::NativeOptions::default(),
+        NativeOptions::default(),
         Box::new(|creation_context| {
             Ok(Box::new(DesktopApp::new(creation_context).ok_or_else(
                 || {
-                    eframe::Error::AppCreation(Box::new(LoadError::new(
-                        rnb_core::LoadErrorKind::ShouldNotBePossible,
+                    Error::AppCreation(Box::new(LoadError::new(
+                        LoadErrorKind::ShouldNotBePossible,
                         "Error when creating desktop app",
                     )))
                 },
