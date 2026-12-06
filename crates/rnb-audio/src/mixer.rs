@@ -1,14 +1,13 @@
 use std::{io::Cursor, num::NonZeroU32};
 
 use rnb_core::{
-    InstrumentIndex, Instruments, LayerData, NUM_VANILLA_INSTRUMENTS, Note, Song, ToUsize,
+    InstrumentIndex, Instruments, NUM_VANILLA_INSTRUMENTS, Song, ToUsize,
 };
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
     sound_cache: SoundCache,
     notes: Vec<NoteEvent>,
-    layer_data: Vec<LayerData>,
     longest_sound_length: usize,
     song_length: usize,
 }
@@ -22,11 +21,9 @@ impl Mixer {
             .notes
             .iter()
             .map(|(point, note)| NoteEvent {
-                note,
                 x_as_samples: round_f64_to_usize(
                     (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
                 ),
-                y: point.y,
                 instrument_index: match note.instrument_index {
                     InstrumentIndex::Vanilla { index } => usize::from(index.get() - 1),
                     InstrumentIndex::Custom { index } => {
@@ -73,7 +70,6 @@ impl Mixer {
         Self {
             sound_cache,
             notes,
-            layer_data,
             longest_sound_length,
             song_length,
         }
@@ -179,8 +175,6 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
 #[derive(Clone, Copy, Debug)]
 struct NoteEvent {
     x_as_samples: usize,
-    y: u32,
-    note: Note,
     instrument_index: usize,
     pan_as_mult: (f32, f32),
     pitch_as_mult: f32,
