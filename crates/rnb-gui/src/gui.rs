@@ -1,4 +1,4 @@
-use crate::Platform;
+use crate::{AudioSession, Platform, state::State};
 use rnb_audio::Mixer;
 use rnb_core::{GridPoint, GridRect, InstrumentIndex, Instruments, Note, Song, ToUsize};
 use std::collections::HashMap;
@@ -9,24 +9,38 @@ pub struct Gui<P: Platform> {
     // scene_rect_bounds: egui::Rect,
     song: Song,
     texture_cache: TextureCache,
-    _platform: Option<P>,
-    _player: P::AudioSession,
+    platform: P,
+    state: State<P>,
 }
 
 impl<P: Platform> Gui<P> {
     #[must_use]
-    pub fn new(_ctx: &egui::Context, song: Song, platform: &P) -> Self {
+    pub fn new(_ctx: &egui::Context, song: Song, platform: P) -> Self {
         Self {
             scene_rect: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(30.0, 30.0)),
             // scene_rect_bounds: egui::Rect::from_min_max(egui::pos2(0.0, 0.0),egui::pos2(30.0, 30.0),),
             texture_cache: TextureCache::default(),
-            _platform: None,
-            _player: platform.create_audio_session(Mixer::new(&song)),
+            platform,
+            state: State::Editing,
             song,
         }
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui, _platform: P) {
+        if ui.input(|i| i.key_released(egui::Key::Space)) {
+            match self.state {
+                State::Editing => {
+                    self.state = State::Playing(self.platform.create_audio_session(Mixer::new(&self.song)));
+                },
+                State::Playing(_) => {
+                    self.state = State::Editing;
+                },
+            }
+        }
+        if let State::Playing(ref session) = self.state && session.is_done() {
+            self.state = State::Editing;
+        }
+
         egui::CentralPanel::default().show(ui, |ui| {
             egui::Scene::new()
                 .zoom_range(4.0..=1024.0)
