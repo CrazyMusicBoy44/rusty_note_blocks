@@ -7,7 +7,7 @@ use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
     sound_cache: SoundCache,
-    notes: Vec<NoteEvent>,
+    notes: NoteEventList,
     longest_sound_length: usize,
     song_length: usize,
 }
@@ -16,40 +16,7 @@ impl Mixer {
     #[must_use]
     pub fn new(song: &Song) -> Self {
         let sound_cache = SoundCache::new(&song.instruments);
-        let layer_data = song.notes.layer_data().clone();
-        let notes = song
-            .notes
-            .iter()
-            .map(|(point, note)| NoteEvent {
-                x_as_samples: round_f64_to_usize(
-                    (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
-                ),
-                instrument_index: match note.instrument_index {
-                    InstrumentIndex::Vanilla { index } => usize::from(index.get() - 1),
-                    InstrumentIndex::Custom { index } => {
-                        usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
-                    }
-                },
-                pan_as_mult: pan_gains(
-                    note.pan.combine_normalized(
-                        layer_data
-                            .get(point.y.to_usize())
-                            .map_or_default(|layer| layer.pan),
-                    ),
-                ),
-                pitch_as_mult: ((note.pitch.to_f32()
-                    - song
-                        .instruments
-                        .get_instrument_from_note(note)
-                        .map_or_default(|inst| inst.pitch_center.to_f32()))
-                    / 12.0)
-                    .exp2(),
-                volume_as_mult: note.volume.to_f32()
-                    * layer_data
-                        .get(point.y.to_usize())
-                        .map_or_default(|layer| layer.volume.to_f32()),
-            })
-            .collect();
+        let notes = NoteEventList::new(song);
         let longest_sound_length = sound_cache
             .sounds
             .iter()
@@ -80,12 +47,13 @@ impl Mixer {
         let start_point = offset.saturating_sub(self.longest_sound_length);
         let stopping_point = offset.saturating_add(samples.len());
 
-        let start_idx = self.notes.partition_point(|n| n.x_as_samples < start_point);
+        let start_idx = self.notes.notes.partition_point(|n| n.x_as_samples < start_point);
         let end_idx = self
+            .notes
             .notes
             .partition_point(|n| n.x_as_samples <= stopping_point);
 
-        let notes_to_reference = self.notes.get(start_idx..end_idx).unwrap_or(&[]);
+        let notes_to_reference = self.notes.notes.get(start_idx..end_idx).unwrap_or(&[]);
 
         for (i, [sample_left, sample_right]) in samples.as_chunks_mut().0.iter_mut().enumerate() {
             (*sample_left, *sample_right) = notes_to_reference
@@ -170,6 +138,50 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
         .into_iter()
         .next()
         .ok_or(LoadError::NoAudioChannelsFound)
+}
+
+struct NoteEventList {
+    notes: Vec<NoteEvent>,
+}
+
+impl NoteEventList {
+    fn new(song: &Song) -> Self {
+        Self {
+            notes: song
+                .notes
+                .iter()
+                .map(|(point, note)| NoteEvent {
+                    x_as_samples: round_f64_to_usize(
+                        (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
+                    ),
+                    instrument_index: match note.instrument_index {
+                        InstrumentIndex::Vanilla { index } => usize::from(index.get() - 1),
+                        InstrumentIndex::Custom { index } => {
+                            usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
+                        }
+                    },
+                    pan_as_mult: pan_gains(
+                        note.pan.combine_normalized(
+                            song.notes.layer_data()
+                                .get(point.y.to_usize())
+                                .map_or_default(|layer| layer.pan),
+                        ),
+                    ),
+                    pitch_as_mult: ((note.pitch.to_f32()
+                        - song
+                            .instruments
+                            .get_instrument_from_note(note)
+                            .map_or_default(|inst| inst.pitch_center.to_f32()))
+                        / 12.0)
+                        .exp2(),
+                    volume_as_mult: note.volume.to_f32()
+                        * song.notes.layer_data()
+                            .get(point.y.to_usize())
+                            .map_or_default(|layer| layer.volume.to_f32()),
+                })
+                .collect(),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
