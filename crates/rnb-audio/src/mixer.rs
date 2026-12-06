@@ -22,6 +22,16 @@ impl Mixer {
         }
     }
 
+    #[must_use]
+    pub fn from_sound_cache(song: &Song, sound_cache: SoundCache) -> Self {
+        let notes = NoteEventList::new(song, &sound_cache);
+
+        Self {
+            sound_cache,
+            notes,
+        }
+    }
+
     /// Returns true to indicate that the song is done before or within this buffer
     pub fn fill_samples_at_offset(&self, offset: usize, samples: &mut [f32]) -> bool {
         let start_point = offset.saturating_sub(self.notes.longest_sound_length);
@@ -79,7 +89,7 @@ impl Mixer {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct SoundCache {
     sounds: Vec<Vec<f32>>,
 }
