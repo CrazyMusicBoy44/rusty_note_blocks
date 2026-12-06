@@ -1,5 +1,5 @@
 use crate::{AudioSession, Platform, state::State};
-use rnb_audio::Mixer;
+use rnb_audio::{Mixer, SoundCache};
 use rnb_core::{GridPoint, GridRect, InstrumentIndex, Instruments, Note, Song, ToUsize};
 use std::collections::HashMap;
 
@@ -11,6 +11,7 @@ pub struct Gui<P: Platform> {
     texture_cache: TextureCache,
     platform: P,
     state: State<P>,
+    sound_cache: SoundCache,
 }
 
 impl<P: Platform> Gui<P> {
@@ -22,6 +23,7 @@ impl<P: Platform> Gui<P> {
             texture_cache: TextureCache::default(),
             platform,
             state: State::Editing,
+            sound_cache: SoundCache::new(&song.instruments),
             song,
         }
     }
@@ -30,7 +32,7 @@ impl<P: Platform> Gui<P> {
         if ui.input(|i| i.key_released(egui::Key::Space)) {
             match self.state {
                 State::Editing => {
-                    self.state = State::Playing(self.platform.create_audio_session(Mixer::new(&self.song)));
+                    self.state = State::Playing(self.platform.create_audio_session(Mixer::from_sound_cache(&self.song, self.sound_cache.clone())));
                 },
                 State::Playing(_) => {
                     self.state = State::Editing;
