@@ -8,43 +8,23 @@ use symphonium::{DecodeConfig, error::LoadError};
 pub struct Mixer {
     sound_cache: SoundCache,
     notes: NoteEventList,
-    longest_sound_length: usize,
-    song_length: usize,
 }
 
 impl Mixer {
     #[must_use]
     pub fn new(song: &Song) -> Self {
         let sound_cache = SoundCache::new(&song.instruments);
-        let notes = NoteEventList::new(song);
-        let longest_sound_length = sound_cache
-            .sounds
-            .iter()
-            .map(Vec::len)
-            .max()
-            .unwrap_or_default()
-            .saturating_mul(2);
-
-        #[allow(
-            clippy::as_conversions,
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            clippy::cast_precision_loss
-        )]
-        let song_length = (f64::from(song.notes.width()) * 48000.0 / song.metadata.tempo.as_tps()
-            + longest_sound_length as f64) as usize;
+        let notes = NoteEventList::new(song, &sound_cache);
 
         Self {
             sound_cache,
             notes,
-            longest_sound_length,
-            song_length,
         }
     }
 
     /// Returns true to indicate that the song is done before or within this buffer
     pub fn fill_samples_at_offset(&self, offset: usize, samples: &mut [f32]) -> bool {
-        let start_point = offset.saturating_sub(self.longest_sound_length);
+        let start_point = offset.saturating_sub(self.notes.longest_sound_length);
         let stopping_point = offset.saturating_add(samples.len());
 
         let start_idx = self.notes.notes.partition_point(|n| n.x_as_samples < start_point);
@@ -85,17 +65,17 @@ impl Mixer {
                     },
                 );
         }
-        offset > self.song_length
+        offset > self.notes.song_length
     }
 
     #[must_use]
     pub const fn length_in_samples(&self) -> usize {
-        self.song_length
+        self.notes.song_length
     }
 
     #[must_use]
     pub const fn longest_in_samples(&self) -> usize {
-        self.longest_sound_length
+        self.notes.longest_sound_length
     }
 }
 
@@ -142,10 +122,20 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
 
 struct NoteEventList {
     notes: Vec<NoteEvent>,
+    longest_sound_length: usize,
+    song_length: usize,
 }
 
 impl NoteEventList {
-    fn new(song: &Song) -> Self {
+    fn new(song: &Song, sound_cache: &SoundCache) -> Self {
+        let longest_sound_length = sound_cache
+            .sounds
+            .iter()
+            .map(Vec::len)
+            .max()
+            .unwrap_or_default()
+            .saturating_mul(2);
+
         Self {
             notes: song
                 .notes
@@ -180,6 +170,15 @@ impl NoteEventList {
                             .map_or_default(|layer| layer.volume.to_f32()),
                 })
                 .collect(),
+                longest_sound_length,
+                #[allow(
+            clippy::as_conversions,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            clippy::cast_precision_loss
+        )]
+                song_length: (f64::from(song.notes.width()) * 48000.0 / song.metadata.tempo.as_tps()
+            + longest_sound_length as f64) as usize,
         }
     }
 }
