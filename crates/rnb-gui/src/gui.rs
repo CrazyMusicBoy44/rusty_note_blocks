@@ -32,14 +32,18 @@ impl<P: Platform> Gui<P> {
         if ui.input(|i| i.key_released(egui::Key::Space)) {
             match self.state {
                 State::Editing => {
-                    self.state = State::Playing(self.platform.create_audio_session(Mixer::from_sound_cache(&self.song, self.sound_cache.clone())));
-                },
+                    self.state = State::Playing(self.platform.create_audio_session(
+                        Mixer::from_sound_cache(&self.song, self.sound_cache.clone()),
+                    ));
+                }
                 State::Playing(_) => {
                     self.state = State::Editing;
-                },
+                }
             }
         }
-        if let State::Playing(ref session) = self.state && session.is_done() {
+        if let State::Playing(ref session) = self.state
+            && session.is_done()
+        {
             self.state = State::Editing;
         }
 

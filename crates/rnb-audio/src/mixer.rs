@@ -1,8 +1,6 @@
 use std::{io::Cursor, num::NonZeroU32};
 
-use rnb_core::{
-    InstrumentIndex, Instruments, NUM_VANILLA_INSTRUMENTS, Song, ToUsize,
-};
+use rnb_core::{InstrumentIndex, Instruments, NUM_VANILLA_INSTRUMENTS, Song, ToUsize};
 use symphonium::{DecodeConfig, error::LoadError};
 
 pub struct Mixer {
@@ -16,20 +14,14 @@ impl Mixer {
         let sound_cache = SoundCache::new(&song.instruments);
         let notes = NoteEventList::new(song, &sound_cache);
 
-        Self {
-            sound_cache,
-            notes,
-        }
+        Self { sound_cache, notes }
     }
 
     #[must_use]
     pub fn from_sound_cache(song: &Song, sound_cache: SoundCache) -> Self {
         let notes = NoteEventList::new(song, &sound_cache);
 
-        Self {
-            sound_cache,
-            notes,
-        }
+        Self { sound_cache, notes }
     }
 
     /// Returns true to indicate that the song is done before or within this buffer
@@ -37,7 +29,10 @@ impl Mixer {
         let start_point = offset.saturating_sub(self.notes.longest_sound_length);
         let stopping_point = offset.saturating_add(samples.len());
 
-        let start_idx = self.notes.notes.partition_point(|n| n.x_as_samples < start_point);
+        let start_idx = self
+            .notes
+            .notes
+            .partition_point(|n| n.x_as_samples < start_point);
         let end_idx = self
             .notes
             .notes
@@ -162,7 +157,8 @@ impl NoteEventList {
                     },
                     pan_as_mult: pan_gains(
                         note.pan.combine_normalized(
-                            song.notes.layer_data()
+                            song.notes
+                                .layer_data()
                                 .get(point.y.to_usize())
                                 .map_or_default(|layer| layer.pan),
                         ),
@@ -175,20 +171,22 @@ impl NoteEventList {
                         / 12.0)
                         .exp2(),
                     volume_as_mult: note.volume.to_f32()
-                        * song.notes.layer_data()
+                        * song
+                            .notes
+                            .layer_data()
                             .get(point.y.to_usize())
                             .map_or_default(|layer| layer.volume.to_f32()),
                 })
                 .collect(),
-                longest_sound_length,
-                #[allow(
-            clippy::as_conversions,
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            clippy::cast_precision_loss
-        )]
-                song_length: (f64::from(song.notes.width()) * 48000.0 / song.metadata.tempo.as_tps()
-            + longest_sound_length as f64) as usize,
+            longest_sound_length,
+            #[allow(
+                clippy::as_conversions,
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                clippy::cast_precision_loss
+            )]
+            song_length: (f64::from(song.notes.width()) * 48000.0 / song.metadata.tempo.as_tps()
+                + longest_sound_length as f64) as usize,
         }
     }
 }

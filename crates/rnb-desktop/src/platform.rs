@@ -1,6 +1,6 @@
+use crate::audio::DesktopAudio;
 use rnb_audio::Mixer;
 use rnb_gui::Platform;
-use crate::audio::DesktopAudio;
 
 pub struct DesktopPlatform {}
 

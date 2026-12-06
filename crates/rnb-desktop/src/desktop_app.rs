@@ -1,9 +1,9 @@
-use std::fs;
 use crate::platform::DesktopPlatform;
 use eframe::{CreationContext, Error, Frame, NativeOptions, egui::Ui};
 use rfd::FileDialog;
 use rnb_core::{LoadError, LoadErrorKind, nbs::load_from_bytes};
 use rnb_gui::Gui;
+use std::fs;
 
 pub struct DesktopApp {
     app_ui: Gui<DesktopPlatform>,
