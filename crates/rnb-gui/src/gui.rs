@@ -10,19 +10,19 @@ pub struct Gui<P: Platform> {
     song: Song,
     texture_cache: TextureCache,
     _platform: Option<P>,
-    _mixer: Option<Mixer>,
+    _player: P::AudioSession,
 }
 
 impl<P: Platform> Gui<P> {
     #[must_use]
-    pub fn new(_ctx: &egui::Context, song: Song) -> Self {
+    pub fn new(_ctx: &egui::Context, song: Song, platform: &P) -> Self {
         Self {
             scene_rect: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(30.0, 30.0)),
             // scene_rect_bounds: egui::Rect::from_min_max(egui::pos2(0.0, 0.0),egui::pos2(30.0, 30.0),),
-            song,
             texture_cache: TextureCache::default(),
             _platform: None,
-            _mixer: None,
+            _player: platform.create_audio_session(Mixer::new(&song)),
+            song,
         }
     }
 

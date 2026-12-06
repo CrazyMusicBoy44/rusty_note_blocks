@@ -4,14 +4,16 @@ use tinyaudio::{OutputDevice, OutputDeviceParameters, run_output_device};
 
 pub struct DesktopAudio {
     _device: Option<OutputDevice>,
-    _mixer: Mixer,
 }
 
 impl DesktopAudio {
     pub fn new(mixer: Mixer) -> Self {
+        let mut offset = 0;
         Self {
-            _device: run_output_device(OUTPUT_PARAMS, |_samples| {}).ok(),
-            _mixer: mixer,
+            _device: run_output_device(OUTPUT_PARAMS, move |samples| {
+                mixer.fill_samples_at_offset(offset, samples);
+                offset += samples.len() / 2;
+            }).ok(),
         }
     }
 }

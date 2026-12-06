@@ -17,7 +17,7 @@ impl DesktopApp {
         let song = load_from_bytes(&song_bytes).ok()?;
 
         Some(Self {
-            app_ui: Gui::new(&cc.egui_ctx, song),
+            app_ui: Gui::new(&cc.egui_ctx, song, &DesktopPlatform {}),
         })
     }
 }
