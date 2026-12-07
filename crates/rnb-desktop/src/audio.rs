@@ -12,7 +12,7 @@ impl DesktopAudio {
         Self {
             _device: run_output_device(OUTPUT_PARAMS, move |samples| {
                 mixer.fill_samples_at_offset(offset, samples);
-                offset += samples.len() / 2;
+                offset =  offset.saturating_add(samples.len() / 2);
             })
             .ok(),
         }
