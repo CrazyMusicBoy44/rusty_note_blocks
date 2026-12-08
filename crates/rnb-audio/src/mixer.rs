@@ -55,8 +55,8 @@ impl Mixer {
                     .enumerate()
                     .for_each(|(i, [left_sample, right_sample])| {
                         let sample = sound.get_interpolated(note_event.pitch_as_mult * (offset.lossy_to_f32() + i.lossy_to_f32() - note_event.x_as_samples.lossy_to_f32())).unwrap_or_default();
-                        *left_sample = f32::mul_add(sample, note_event.stereo_gain.0, *left_sample);
-                        *right_sample = f32::mul_add(sample, note_event.stereo_gain.1, *right_sample);
+                        *left_sample = f32::mul_add(sample, note_event.stereo_gain.left, *left_sample);
+                        *right_sample = f32::mul_add(sample, note_event.stereo_gain.right, *right_sample);
                     });
             });
 
@@ -143,7 +143,7 @@ impl NoteEventList {
                             .get(point.y.to_usize())
                             .map_or_default(|layer| layer.volume.to_f32());
 
-                    let pan_as_mults = pan_gains(
+                    let pan_as_mults = StereoGain::pan_gains(
                         note.pan.combine_normalized(
                             song.notes
                                 .layer_data()
@@ -161,7 +161,7 @@ impl NoteEventList {
                             usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
                         }
                     },
-                    stereo_gain: (pan_as_mults.0 * volume_as_mult, pan_as_mults.1 * volume_as_mult),
+                    stereo_gain: pan_as_mults * volume_as_mult,
                     pitch_as_mult: ((note.pitch.to_f32()
                         - song
                             .instruments
@@ -188,8 +188,43 @@ impl NoteEventList {
 struct NoteEvent {
     x_as_samples: usize,
     instrument_index: usize,
-    stereo_gain: (f32, f32),
+    stereo_gain: StereoGain,
     pitch_as_mult: f32,
+}
+
+#[derive(Copy, Clone, Debug)]
+struct StereoGain {
+    pub left: f32,
+    pub right: f32,
+}
+
+impl StereoGain {
+    pub fn pan_gains(normalized_pan: f32) -> Self {
+        let p = normalized_pan.clamp(-1.0, 1.0);
+        let angle = (p + 1.0) * std::f32::consts::FRAC_PI_4;
+        let (right, left) = angle.sin_cos();
+        Self { left, right }
+    }
+}
+
+impl std::ops::Mul<StereoGain> for StereoGain {
+    type Output = StereoGain;
+    fn mul(self, rhs: StereoGain) -> Self::Output {
+        Self {
+            left: self.left * rhs.left,
+            right: self.right * rhs.right,
+        }
+    }
+}
+
+impl std::ops::Mul<f32> for StereoGain {
+    type Output = StereoGain;
+    fn mul(self, rhs: f32) -> Self::Output {
+        Self {
+            left: self.left * rhs,
+            right: self.right * rhs,
+        }
+    }
 }
 
 #[expect(
