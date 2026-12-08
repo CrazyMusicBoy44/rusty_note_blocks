@@ -24,6 +24,7 @@ impl Mixer {
 
     /// Returns true to indicate that the song is done before or within this buffer
     pub fn fill_samples_at_offset(&self, offset: usize, samples: &mut [f32]) -> bool {
+        samples.fill(0.0);
         let start_point = offset.saturating_sub(self.notes.longest_sound_length);
         let stopping_point = offset.saturating_add(samples.len());
 
@@ -38,36 +39,27 @@ impl Mixer {
 
         let notes_to_reference = self.notes.notes.get(start_idx..end_idx).unwrap_or(&[]);
 
-        for (i, [sample_left, sample_right]) in samples.as_chunks_mut().0.iter_mut().enumerate() {
-            (*sample_left, *sample_right) = notes_to_reference
-                .iter()
-                .filter_map(|note_event| {
-                    Some((
-                        note_event,
-                        self.sound_cache.sounds.get(note_event.instrument_index)?,
-                    ))
-                })
-                .map(|(note_event, sound)| {
-                    let mut sample = sound
-                        .get_interpolated(
-                            (i.lossy_to_f32() + offset.lossy_to_f32()
-                                - note_event.x_as_samples.lossy_to_f32())
-                                * note_event.pitch_as_mult,
-                        )
-                        .unwrap_or_default();
-                    sample *= note_event.volume_as_mult;
-                    (
-                        sample * note_event.pan_as_mult.0,
-                        sample * note_event.pan_as_mult.1,
-                    )
-                })
-                .fold(
-                    (0.0, 0.0),
-                    |(left_sum, right_sum), (left_sample, right_sample)| {
-                        (left_sum + left_sample, right_sum + right_sample)
-                    },
-                );
-        }
+        notes_to_reference
+            .iter()
+            .filter_map(|&note_event| {
+                Some((
+                    note_event,
+                    self.sound_cache.sounds.get(note_event.instrument_index)?
+                ))
+            })
+            .for_each(|(note_event, sound)| {
+                samples
+                    .as_chunks_mut()
+                    .0
+                    .iter_mut()
+                    .enumerate()
+                    .for_each(|(i, [left_sample, right_sample])| {
+                        let sample = sound.get_interpolated(note_event.pitch_as_mult * (offset.lossy_to_f32() + i.lossy_to_f32() - note_event.x_as_samples.lossy_to_f32())).unwrap_or_default() * note_event.volume_as_mult;
+                        *left_sample = f32::mul_add(sample, note_event.pan_as_mult.0, *left_sample);
+                        *right_sample = f32::mul_add(sample, note_event.pan_as_mult.1, *right_sample);
+                    });
+            });
+
         offset > self.notes.song_length
     }
 
