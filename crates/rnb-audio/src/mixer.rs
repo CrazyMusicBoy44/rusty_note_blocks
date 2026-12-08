@@ -152,7 +152,7 @@ impl NoteEventList {
                                 .layer_data()
                                 .get(point.y.to_usize())
                                 .map_or_default(|layer| layer.pan),
-                        )) * (note.volume.to_f32()
+                        )).scale(note.volume.to_f32()
                         * song
                             .notes
                             .layer_data()
@@ -200,6 +200,13 @@ impl StereoGain {
         let angle = (p + 1.0) * std::f32::consts::FRAC_PI_4;
         let (right, left) = angle.sin_cos();
         Self { left, right }
+    }
+
+    pub fn scale(self, factor: f32) -> Self {
+        Self {
+            left: self.left * factor,
+            right: self.right * factor,
+        }
     }
 }
 
