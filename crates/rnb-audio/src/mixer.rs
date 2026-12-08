@@ -136,21 +136,6 @@ impl NoteEventList {
                 .notes
                 .iter()
                 .map(|(point, note)| {
-                    let volume_as_mult = note.volume.to_f32()
-                        * song
-                            .notes
-                            .layer_data()
-                            .get(point.y.to_usize())
-                            .map_or_default(|layer| layer.volume.to_f32());
-
-                    let pan_as_mults = StereoGain::pan_gains(
-                        note.pan.combine_normalized(
-                            song.notes
-                                .layer_data()
-                                .get(point.y.to_usize())
-                                .map_or_default(|layer| layer.pan),
-                        ));
-
                     NoteEvent {
                     x_as_samples: round_f64_to_usize(
                         (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
@@ -161,7 +146,18 @@ impl NoteEventList {
                             usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
                         }
                     },
-                    stereo_gain: pan_as_mults * volume_as_mult,
+                    stereo_gain: StereoGain::pan_gains(
+                        note.pan.combine_normalized(
+                            song.notes
+                                .layer_data()
+                                .get(point.y.to_usize())
+                                .map_or_default(|layer| layer.pan),
+                        )) * (note.volume.to_f32()
+                        * song
+                            .notes
+                            .layer_data()
+                            .get(point.y.to_usize())
+                            .map_or_default(|layer| layer.volume.to_f32())),
                     pitch_as_mult: ((note.pitch.to_f32()
                         - song
                             .instruments
