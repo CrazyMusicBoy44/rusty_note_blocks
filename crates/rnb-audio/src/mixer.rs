@@ -223,10 +223,7 @@ impl std::ops::Mul<Self> for StereoGain {
 impl std::ops::Mul<f32> for StereoGain {
     type Output = Self;
     fn mul(self, rhs: f32) -> Self::Output {
-        Self {
-            left: self.left * rhs,
-            right: self.right * rhs,
-        }
+        self.scale(rhs)
     }
 }
 
