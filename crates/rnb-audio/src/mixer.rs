@@ -237,14 +237,6 @@ const fn round_f64_to_usize(val: f64) -> usize {
     val as usize
 }
 
-#[inline]
-pub fn pan_gains(normalized_pan: f32) -> (f32, f32) {
-    let p = normalized_pan.clamp(-1.0, 1.0);
-    let angle = (p + 1.0) * std::f32::consts::FRAC_PI_4;
-    let (right, left) = angle.sin_cos();
-    (left, right)
-}
-
 trait Interpolable<T> {
     fn get_interpolated(&self, index: f32) -> Option<T>;
 }
