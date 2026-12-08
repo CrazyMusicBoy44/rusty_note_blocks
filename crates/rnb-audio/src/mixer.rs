@@ -12,9 +12,7 @@ impl Mixer {
     #[must_use]
     pub fn new(song: &Song) -> Self {
         let sound_cache = SoundCache::new(&song.instruments);
-        let notes = NoteEventList::new(song, &sound_cache);
-
-        Self { sound_cache, notes }
+        Self::from_sound_cache(song, sound_cache)
     }
 
     #[must_use]
