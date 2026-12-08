@@ -207,9 +207,9 @@ impl StereoGain {
     }
 }
 
-impl std::ops::Mul<StereoGain> for StereoGain {
-    type Output = StereoGain;
-    fn mul(self, rhs: StereoGain) -> Self::Output {
+impl std::ops::Mul<Self> for StereoGain {
+    type Output = Self;
+    fn mul(self, rhs: Self) -> Self::Output {
         Self {
             left: self.left * rhs.left,
             right: self.right * rhs.right,
@@ -218,7 +218,7 @@ impl std::ops::Mul<StereoGain> for StereoGain {
 }
 
 impl std::ops::Mul<f32> for StereoGain {
-    type Output = StereoGain;
+    type Output = Self;
     fn mul(self, rhs: f32) -> Self::Output {
         Self {
             left: self.left * rhs,
