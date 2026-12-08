@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+anyhow = "1.0.105"
 rnb-core = { version = "0.1.0", path = "../rnb-core" }
 symphonia = "0.6.1"
 symphonium = "0.13.0"

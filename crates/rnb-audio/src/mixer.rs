@@ -1,5 +1,5 @@
 use std::{io::Cursor, num::NonZeroU32};
-
+use anyhow::{Context, Error, anyhow};
 use rnb_core::{InstrumentIndex, Instruments, NUM_VANILLA_INSTRUMENTS, Song, ToUsize};
 use symphonium::{DecodeConfig, error::LoadError};
 
@@ -91,7 +91,7 @@ impl SoundCache {
         for (_index, instrument) in instruments.iter() {
             sounds.push(
                 decode_audio(instrument.raw_sound.as_byte_ref())
-                    .map_err(|err| println!("{err} for sound {}", instrument.name))
+                    .map_err(|err| println!("{:?}", err.context(format!("Failed to decode {}", instrument.name))))
                     .unwrap_or_default(),
             );
         }
@@ -100,10 +100,13 @@ impl SoundCache {
     }
 }
 
-fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
+fn decode_audio(data: &[u8]) -> Result<Vec<f32>, Error> {
     let cursor = Cursor::new(data.to_vec());
+    if data.is_empty() {
+        return Err(anyhow!("Audio data to decode is empty (check if the file exists)"))
+    }
 
-    let probed = symphonium::probe_from_source(Box::new(cursor), None, None)?;
+    let probed = symphonium::probe_from_source(Box::new(cursor), None, None).context("Failed probing audio")?;
 
     let audio = symphonium::decode_f32(
         probed,
@@ -111,13 +114,13 @@ fn decode_audio(data: &[u8]) -> Result<Vec<f32>, LoadError> {
         NonZeroU32::new(48000),
         None,
         None,
-    )?;
+    ).context("Failed while decoding audio into f32s")?;
 
     audio
         .data
         .into_iter()
         .next()
-        .ok_or(LoadError::NoAudioChannelsFound)
+        .ok_or(LoadError::NoAudioChannelsFound).context("There weren't any audio channels (but on the last thing)")
 }
 
 struct NoteEventList {
