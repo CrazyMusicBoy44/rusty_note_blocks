@@ -55,8 +55,8 @@ impl Mixer {
                     .enumerate()
                     .for_each(|(i, [left_sample, right_sample])| {
                         let sample = sound.get_interpolated(note_event.pitch_as_mult * (offset.lossy_to_f32() + i.lossy_to_f32() - note_event.x_as_samples.lossy_to_f32())).unwrap_or_default();
-                        *left_sample = f32::mul_add(sample, note_event.pan_as_mult.0, *left_sample);
-                        *right_sample = f32::mul_add(sample, note_event.pan_as_mult.1, *right_sample);
+                        *left_sample = f32::mul_add(sample, note_event.stereo_gain.0, *left_sample);
+                        *right_sample = f32::mul_add(sample, note_event.stereo_gain.1, *right_sample);
                     });
             });
 
@@ -161,7 +161,7 @@ impl NoteEventList {
                             usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
                         }
                     },
-                    pan_as_mult: (pan_as_mults.0 * volume_as_mult, pan_as_mults.1 * volume_as_mult),
+                    stereo_gain: (pan_as_mults.0 * volume_as_mult, pan_as_mults.1 * volume_as_mult),
                     pitch_as_mult: ((note.pitch.to_f32()
                         - song
                             .instruments
@@ -188,7 +188,7 @@ impl NoteEventList {
 struct NoteEvent {
     x_as_samples: usize,
     instrument_index: usize,
-    pan_as_mult: (f32, f32),
+    stereo_gain: (f32, f32),
     pitch_as_mult: f32,
 }
 
