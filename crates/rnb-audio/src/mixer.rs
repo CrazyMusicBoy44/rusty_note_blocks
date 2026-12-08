@@ -54,7 +54,7 @@ impl Mixer {
                     .iter_mut()
                     .enumerate()
                     .for_each(|(i, [left_sample, right_sample])| {
-                        let sample = sound.get_interpolated(note_event.pitch_as_mult * (offset.lossy_to_f32() + i.lossy_to_f32() - note_event.x_as_samples.lossy_to_f32())).unwrap_or_default() * note_event.volume_as_mult;
+                        let sample = sound.get_interpolated(note_event.pitch_as_mult * (offset.lossy_to_f32() + i.lossy_to_f32() - note_event.x_as_samples.lossy_to_f32())).unwrap_or_default();
                         *left_sample = f32::mul_add(sample, note_event.pan_as_mult.0, *left_sample);
                         *right_sample = f32::mul_add(sample, note_event.pan_as_mult.1, *right_sample);
                     });
@@ -135,7 +135,23 @@ impl NoteEventList {
             notes: song
                 .notes
                 .iter()
-                .map(|(point, note)| NoteEvent {
+                .map(|(point, note)| {
+                    let volume_as_mult = note.volume.to_f32()
+                        * song
+                            .notes
+                            .layer_data()
+                            .get(point.y.to_usize())
+                            .map_or_default(|layer| layer.volume.to_f32());
+
+                    let pan_as_mults = pan_gains(
+                        note.pan.combine_normalized(
+                            song.notes
+                                .layer_data()
+                                .get(point.y.to_usize())
+                                .map_or_default(|layer| layer.pan),
+                        ));
+
+                    NoteEvent {
                     x_as_samples: round_f64_to_usize(
                         (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
                     ),
@@ -145,14 +161,7 @@ impl NoteEventList {
                             usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
                         }
                     },
-                    pan_as_mult: pan_gains(
-                        note.pan.combine_normalized(
-                            song.notes
-                                .layer_data()
-                                .get(point.y.to_usize())
-                                .map_or_default(|layer| layer.pan),
-                        ),
-                    ),
+                    pan_as_mult: (pan_as_mults.0 * volume_as_mult, pan_as_mults.1 * volume_as_mult),
                     pitch_as_mult: ((note.pitch.to_f32()
                         - song
                             .instruments
@@ -160,13 +169,7 @@ impl NoteEventList {
                             .map_or_default(|inst| inst.pitch_center.to_f32()))
                         / 12.0)
                         .exp2(),
-                    volume_as_mult: note.volume.to_f32()
-                        * song
-                            .notes
-                            .layer_data()
-                            .get(point.y.to_usize())
-                            .map_or_default(|layer| layer.volume.to_f32()),
-                })
+                }})
                 .collect(),
             longest_sound_length,
             #[allow(
@@ -187,7 +190,6 @@ struct NoteEvent {
     instrument_index: usize,
     pan_as_mult: (f32, f32),
     pitch_as_mult: f32,
-    volume_as_mult: f32,
 }
 
 #[expect(
