@@ -296,8 +296,7 @@ fn nbs_string(bytes: &[u8], starting_index: &mut usize) -> LoadResult<String> {
 
     *starting_index = end;
 
-    String::from_utf8(slice.to_vec())
-        .map_err(|_| LoadError::new(LoadErrorKind::InvalidData, "NBS String data is not valid"))
+    Ok(String::from_utf8_lossy_owned(slice.to_vec()))
 }
 
 trait FromLittleEndianBytes: Sized {
