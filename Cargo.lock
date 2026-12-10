@@ -3610,6 +3610,7 @@ version = "0.1.0"
 name = "rnb-desktop"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "eframe",
  "rfd",
  "rnb-audio",
