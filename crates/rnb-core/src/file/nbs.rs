@@ -29,7 +29,7 @@ pub fn load_from_bytes(bytes: &[u8]) -> LoadResult<Song> {
     })
 }
 
-fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, i16, u8, i16)> {
+fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, u16, u8, u16)> {
     if nbs_number::<i16>(bytes, index)? != 0 || !(4..=6).contains(&nbs_number::<i8>(bytes, index)?)
     {
         return Err(LoadError::new(
@@ -45,13 +45,13 @@ fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, i1
                 "Vanilla instrument count is negative",
             )
         })?;
-    let song_length: i16 = nbs_number(bytes, index)?;
-    let layer_count: i16 = nbs_number(bytes, index)?;
+    let song_length: u16 = nbs_number(bytes, index)?;
+    let layer_count: u16 = nbs_number(bytes, index)?;
     let name: String = nbs_string(bytes, index)?;
     let author: String = nbs_string(bytes, index)?;
     let original_author: String = nbs_string(bytes, index)?;
     let description: String = nbs_string(bytes, index)?;
-    let raw_song_tempo: i16 = nbs_number(bytes, index)?;
+    let raw_song_tempo: u16 = nbs_number(bytes, index)?;
     let tempo: Tempo = Tempo::from_tps(f64::from(raw_song_tempo) / 100.0);
     let _auto_saving: i8 = nbs_number(bytes, index)?;
     let _auto_saving_interval: i8 = nbs_number(bytes, index)?;
@@ -79,10 +79,10 @@ fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, i1
 fn parse_notes(
     bytes: &[u8],
     index: &mut usize,
-    signed_song_length: i16,
+    song_length: u16,
     vanilla_instrument_count: u8,
 ) -> LoadResult<Vec<Option<TickNotes>>> {
-    let mut notes: Vec<Option<TickNotes>> = usize::try_from(signed_song_length).map_or_else(|_| Vec::new(), |song_length| Vec::with_capacity(song_length.saturating_add(1)));
+    let mut notes: Vec<Option<TickNotes>> = Vec::with_capacity(usize::from(song_length).saturating_add(1));
 
     let mut tick: i16 = -1;
 
@@ -156,7 +156,7 @@ fn parse_notes(
     Ok(notes)
 }
 
-fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: i16) -> LoadResult<Vec<LayerData>> {
+fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: u16) -> LoadResult<Vec<LayerData>> {
     let mut layer_data = Vec::new();
     for _ in 0..layer_count {
         let _layer_name = nbs_string(bytes, index)?;
