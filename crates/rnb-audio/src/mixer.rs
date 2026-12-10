@@ -1,5 +1,5 @@
 use std::{io::Cursor, num::NonZeroU32};
-use anyhow::{Context, Error, anyhow};
+use anyhow::{Context, Error, bail};
 use rnb_core::{InstrumentIndex, Instruments, NUM_VANILLA_INSTRUMENTS, Song, ToUsize};
 use symphonium::{DecodeConfig, error::LoadError};
 
@@ -103,7 +103,7 @@ impl SoundCache {
 fn decode_audio(data: &[u8]) -> Result<Vec<f32>, Error> {
     let cursor = Cursor::new(data.to_vec());
     if data.is_empty() {
-        return Err(anyhow!("Audio data to decode is empty (check if the file exists)"))
+        bail!("Audio data to decode is empty (check if the file exists)")
     }
 
     let probed = symphonium::probe_from_source(Box::new(cursor), None, None).context("Failed probing audio")?;
