@@ -65,6 +65,22 @@ impl NoteGrid {
             })
     }
 
+    pub fn iter_mut(&mut self) -> impl Iterator<Item = (GridPoint, &mut Note)> {
+        self.notes
+            .iter_mut()
+            .enumerate()
+            .filter_map(|(x, maybe_tick)| {
+                maybe_tick
+                    .as_mut()
+                    .map(|tick| (x.try_into().unwrap_or(u32::MAX), tick))
+            })
+            .flat_map(|(x, tick)| {
+                tick.notes
+                    .iter_mut()
+                    .map(move |(y, note)| (GridPoint::from((x, *y)), note))
+            })
+    }
+
     pub(crate) const fn from_vecs(
         notes: Vec<Option<TickNotes>>,
         layer_data: Vec<LayerData>,
