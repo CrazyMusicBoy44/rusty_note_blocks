@@ -11,8 +11,7 @@ pub struct Mixer {
 impl Mixer {
     #[must_use]
     pub fn new(song: &Song) -> Self {
-        let sound_cache = SoundCache::new(&song.instruments);
-        Self::from_sound_cache(song, sound_cache)
+        Self::from_sound_cache(song, SoundCache::new(&song.instruments))
     }
 
     #[must_use]
