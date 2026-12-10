@@ -94,7 +94,7 @@ impl SoundCache {
                         println!(
                             "{:?}",
                             err.context(format!("Failed to decode {}", instrument.name))
-                        )
+                        );
                     })
                     .unwrap_or_default(),
             );
