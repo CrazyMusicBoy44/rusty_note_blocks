@@ -29,35 +29,6 @@ pub fn load_from_bytes(bytes: &[u8]) -> LoadResult<Song> {
     })
 }
 
-fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments> {
-    let custom_instrument_count: u8 = nbs_number(bytes, index)?;
-
-    let mut custom_instruments: Vec<Instrument> =
-        Vec::with_capacity(usize::from(custom_instrument_count));
-
-    for _ in 0..custom_instrument_count {
-        let custom_instrument_name = nbs_string(bytes, index)?;
-        let _custom_instrument_sound_file = nbs_string(bytes, index)?;
-        let custom_instrument_key: i8 = nbs_number(bytes, index)?;
-        let _custom_instrument_should_press_piano_key: i8 = nbs_number(bytes, index)?;
-
-        let custom_instrument = Instrument {
-            name: custom_instrument_name,
-            pitch_center: Pitch::from(u8::try_from(custom_instrument_key).map_err(|_| {
-                LoadError::new(
-                    LoadErrorKind::NumberWasNegative,
-                    "Custom Instrument key was negative",
-                )
-            })?),
-            raw_image: RawImage::default(),
-            raw_sound: RawSound::default(),
-        };
-        custom_instruments.push(custom_instrument);
-    }
-
-    Ok(Instruments::from_custom_instruments(custom_instruments))
-}
-
 fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, i16, u8, i16)> {
     if nbs_number::<i16>(bytes, index)? != 0 || !(4..=6).contains(&nbs_number::<i8>(bytes, index)?)
     {
@@ -215,6 +186,35 @@ fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: i16) -> LoadResult
         });
     }
     Ok(layer_data)
+}
+
+fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments> {
+    let custom_instrument_count: u8 = nbs_number(bytes, index)?;
+
+    let mut custom_instruments: Vec<Instrument> =
+        Vec::with_capacity(usize::from(custom_instrument_count));
+
+    for _ in 0..custom_instrument_count {
+        let custom_instrument_name = nbs_string(bytes, index)?;
+        let _custom_instrument_sound_file = nbs_string(bytes, index)?;
+        let custom_instrument_key: i8 = nbs_number(bytes, index)?;
+        let _custom_instrument_should_press_piano_key: i8 = nbs_number(bytes, index)?;
+
+        let custom_instrument = Instrument {
+            name: custom_instrument_name,
+            pitch_center: Pitch::from(u8::try_from(custom_instrument_key).map_err(|_| {
+                LoadError::new(
+                    LoadErrorKind::NumberWasNegative,
+                    "Custom Instrument key was negative",
+                )
+            })?),
+            raw_image: RawImage::default(),
+            raw_sound: RawSound::default(),
+        };
+        custom_instruments.push(custom_instrument);
+    }
+
+    Ok(Instruments::from_custom_instruments(custom_instruments))
 }
 
 struct NBSNote {
