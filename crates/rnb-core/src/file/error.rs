@@ -5,9 +5,7 @@ pub enum LoadErrorKind {
     Unsupported,
     InvalidData,
     UnexpectedEof,
-    NumberOutOfBounds,
-    NumberWasNegative,
-    NumberWasNAN,
+    Number(NumberError),
     ShouldNotBePossible,
 }
 
@@ -29,29 +27,6 @@ impl LoadError {
 impl std::fmt::Display for LoadError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{:?}: {}", self.kind, self.message)
-    }
-}
-
-impl From<NumberError> for LoadError {
-    fn from(value: NumberError) -> Self {
-        match value {
-            NumberError::OutOfBounds => Self {
-                kind: LoadErrorKind::NumberOutOfBounds,
-                message: "Number was out of bounds".into(),
-            },
-            NumberError::WasNegative => Self {
-                kind: LoadErrorKind::NumberWasNegative,
-                message: "Number should've been positive".into(),
-            },
-            NumberError::NotANumber => Self {
-                kind: LoadErrorKind::NumberWasNAN,
-                message: "Number was NAN".into(),
-            },
-            NumberError::ShouldNotBePossible => Self {
-                kind: LoadErrorKind::ShouldNotBePossible,
-                message: "HOW DID YOU DO THIS PLEASE LET ME KNOW".into(),
-            },
-        }
     }
 }
 

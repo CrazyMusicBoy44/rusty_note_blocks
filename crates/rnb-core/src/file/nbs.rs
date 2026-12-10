@@ -1,6 +1,5 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult,
-    Note, NoteGrid, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, TickNotes, Volume,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, TickNotes, Volume,
 };
 use std::num::NonZeroU16;
 
@@ -90,14 +89,14 @@ fn parse_notes(
         match nbs_number::<i16>(bytes, index)? {
             ..0 => {
                 return Err(LoadError::new(
-                    LoadErrorKind::NumberWasNegative,
+                    LoadErrorKind::Number(NumberError::WasNegative),
                     "Tick delta was negative",
                 ));
             }
             0 => break,
             val => {
                 tick = tick.checked_add(val).ok_or_else(|| {
-                    LoadError::new(LoadErrorKind::NumberOutOfBounds, "Tick delta overflowed")
+                    LoadError::new(LoadErrorKind::Number(NumberError::OutOfBounds), "Tick delta overflowed")
                 })?;
             }
         }
@@ -107,14 +106,14 @@ fn parse_notes(
             match nbs_number::<i16>(bytes, index)? {
                 ..0 => {
                     return Err(LoadError::new(
-                        LoadErrorKind::NumberWasNegative,
+                        LoadErrorKind::Number(NumberError::WasNegative),
                         "Layer delta was negative",
                     ));
                 }
                 0 => break,
                 val => {
                     layer = layer.checked_add(val).ok_or_else(|| {
-                        LoadError::new(LoadErrorKind::NumberOutOfBounds, "Layer delta overflowed")
+                        LoadError::new(LoadErrorKind::Number(NumberError::OutOfBounds), "Layer delta overflowed")
                     })?;
                 }
             }
@@ -129,7 +128,7 @@ fn parse_notes(
             tick_notes.push((
                 u32::try_from(layer).map_err(|_| {
                     LoadError::new(
-                        LoadErrorKind::NumberWasNegative,
+                        LoadErrorKind::Number(NumberError::WasNegative),
                         "Somehow the layer ended up negative oop",
                     )
                 })?,
@@ -139,7 +138,7 @@ fn parse_notes(
 
         let safe_tick: usize = tick.try_into().map_err(|_| {
             LoadError::new(
-                LoadErrorKind::NumberWasNegative,
+                LoadErrorKind::Number(NumberError::WasNegative),
                 "Somehow the tick ended up negative oop",
             )
         })?;
@@ -166,19 +165,25 @@ fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: u16) -> LoadResult
             2 => (false, true),
             ..0 => {
                 return Err(LoadError {
-                    kind: LoadErrorKind::NumberWasNegative,
+                    kind: LoadErrorKind::Number(NumberError::WasNegative),
                     message: "Layer lock was negative".into(),
                 });
             }
             3.. => {
                 return Err(LoadError {
-                    kind: LoadErrorKind::NumberOutOfBounds,
+                    kind: LoadErrorKind::Number(NumberError::OutOfBounds),
                     message: "Layer lock was greater than 2".into(),
                 });
             }
         };
-        let volume = Volume::from_nbs(nbs_number(bytes, index)?)?;
-        let pan = Pan::from_nbs(nbs_number(bytes, index)?)?;
+        let volume = Volume::from_nbs(nbs_number(bytes, index)?).map_err(|err| LoadError {
+            kind: LoadErrorKind::Number(err),
+            message: "Layer volume was bad".into(),
+        })?;
+        let pan = Pan::from_nbs(nbs_number(bytes, index)?).map_err(|err| LoadError {
+            kind: LoadErrorKind::Number(err),
+            message: "Layer pan was bad".into(),
+        })?;
         layer_data.push(LayerData {
             volume,
             pan,
@@ -205,7 +210,7 @@ fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments>
             name: custom_instrument_name,
             pitch_center: Pitch::from(u8::try_from(custom_instrument_key).map_err(|_| {
                 LoadError::new(
-                    LoadErrorKind::NumberWasNegative,
+                    LoadErrorKind::Number(NumberError::WasNegative),
                     "Custom Instrument key was negative",
                 )
             })?),
@@ -242,9 +247,18 @@ impl NBSNote {
 
         Ok(Note {
             instrument_index,
-            volume: Volume::from_nbs(self.velocity)?,
-            pitch: Pitch::from_nbs_key_and_pitch(self.key, self.pitch)?,
-            pan: Pan::from_nbs(self.pan)?,
+            volume: Volume::from_nbs(self.velocity).map_err(|err| LoadError {
+                kind: LoadErrorKind::Number(err),
+                message: format!("Note volume was bad ({})", self.velocity),
+            })?,
+            pitch: Pitch::from_nbs_key_and_pitch(self.key, self.pitch).map_err(|err| LoadError {
+                kind: LoadErrorKind::Number(err),
+                message: format!("Note pitch was bad (key: {}, pitch: {})", self.key, self.pitch),
+            })?,
+            pan: Pan::from_nbs(self.pan).map_err(|err| LoadError {
+                kind: LoadErrorKind::Number(err),
+                message: format!("Note pan was bad ({})", self.pan),
+            })?,
         })
     }
 }
