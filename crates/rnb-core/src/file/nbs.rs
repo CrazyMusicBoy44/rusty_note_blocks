@@ -82,10 +82,7 @@ fn parse_notes(
     signed_song_length: i16,
     vanilla_instrument_count: u8,
 ) -> LoadResult<Vec<Option<TickNotes>>> {
-    let song_length: usize = signed_song_length
-        .try_into()
-        .map_err(|_| LoadError::new(LoadErrorKind::InvalidData, "Song length is negative"))?;
-    let mut notes: Vec<Option<TickNotes>> = vec![None; song_length.saturating_add(1)];
+    let mut notes: Vec<Option<TickNotes>> = usize::try_from(signed_song_length).map_or_else(|_| Vec::new(), |song_length| Vec::with_capacity(song_length.saturating_add(1)));
 
     let mut tick: i16 = -1;
 
@@ -146,10 +143,14 @@ fn parse_notes(
                 "Somehow the tick ended up negative oop",
             )
         })?;
-        *notes.get_mut(safe_tick).ok_or_else(|| LoadError::new(
-                LoadErrorKind::NumberOutOfBounds,
-                "Either the song length wasn't properly set in the file or its corrupted (or like anything it might be a bug)"
-            ))? = Some(TickNotes::from_vec(tick_notes));
+
+        let value = Some(TickNotes::from_vec(tick_notes));
+        if let Some(slot) = notes.get_mut(safe_tick) {
+            *slot = value;
+        } else {
+            notes.resize_with(safe_tick, || None);
+            notes.push(value);
+        }
     }
 
     Ok(notes)
