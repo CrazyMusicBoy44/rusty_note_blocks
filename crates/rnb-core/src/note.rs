@@ -233,7 +233,7 @@ impl TryFrom<i8> for Pan {
     }
 }
 
-#[derive(Debug, Copy, Clone)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
 pub enum NumberError {
     OutOfBounds,
     WasNegative,
