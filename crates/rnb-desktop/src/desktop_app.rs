@@ -1,6 +1,6 @@
 use crate::platform::DesktopPlatform;
-use eframe::{CreationContext, Frame, NativeOptions, egui::Ui};
 use anyhow::{Context, Error};
+use eframe::{CreationContext, Frame, NativeOptions, egui::Ui};
 use rfd::FileDialog;
 use rnb_core::nbs::load_from_bytes;
 use rnb_gui::Gui;
@@ -35,7 +35,9 @@ pub fn run() -> eframe::Result {
         "Rusty Note Blocks Desktop",
         NativeOptions::default(),
         Box::new(|creation_context| {
-            Ok(Box::new(DesktopApp::new(creation_context).context("failed to make app")?))
+            Ok(Box::new(
+                DesktopApp::new(creation_context).context("failed to make app")?,
+            ))
         }),
     )
 }
