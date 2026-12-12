@@ -54,8 +54,9 @@ pub struct Pitch(u16);
 
 impl Pitch {
     #[must_use]
-    pub fn to_f32(&self) -> f32 {
-        f32::from(self.0) / 256.0
+    #[allow(clippy::as_conversions)]
+    pub const fn to_f32(self) -> f32 {
+        self.0 as f32 / 256.0
     }
 
     /// Returns a U8F8 based on raw NBS `key` and `pitch` values
@@ -141,8 +142,9 @@ pub struct Volume(u16);
 
 impl Volume {
     #[must_use]
-    pub fn to_f32(&self) -> f32 {
-        f32::from(self.0) / 65535.0
+    #[allow(clippy::as_conversions)]
+    pub const fn to_f32(self) -> f32 {
+        self.0 as f32 / 65535.0
     }
 
     /// Returns a [`U0F16`] that represents the velocity given in the format that nbs uses
@@ -215,13 +217,15 @@ impl Pan {
     }
 
     #[must_use]
-    pub fn normalized(&self) -> f32 {
-        f32::from(self.0) / 100.0
+    #[allow(clippy::as_conversions)]
+    pub const fn normalized(&self) -> f32 {
+        self.0 as f32 / 100.0
     }
 
     #[must_use]
-    pub fn combine_normalized(&self, other: Self) -> f32 {
-        ((f32::from(self.0) + f32::from(other.0)) / 200.0).clamp(-1.0, 1.0)
+    #[allow(clippy::as_conversions)]
+    pub const fn combine_normalized(&self, other: Self) -> f32 {
+        ((self.0 as f32 + other.0 as f32) / 200.0).clamp(-1.0, 1.0)
     }
 
     /// Returns a [`Pan`] based on the number as it is stored in nbs files
