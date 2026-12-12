@@ -88,7 +88,9 @@ impl Pitch {
         }
     }
 
-    pub fn minus(self, other: Self) -> PitchOffset {
+    #[must_use]
+    pub const fn minus(self, other: Self) -> PitchOffset {
+        #[allow(clippy::as_conversions, clippy::arithmetic_side_effects)]
         PitchOffset(self.0 as i32 - other.0 as i32)
     }
 
@@ -111,6 +113,7 @@ impl Pitch {
     }
 
     pub const fn from_u8(n: u8) -> Self {
+        #[allow(clippy::as_conversions)]
         Self((n as u16) << 8)
     }
 
@@ -164,7 +167,7 @@ pub struct PitchOffset(i32);
 
 impl PitchOffset {
     #[must_use]
-    #[allow(clippy::as_conversions)]
+    #[allow(clippy::as_conversions, clippy::cast_precision_loss)]
     pub const fn to_f32(self) -> f32 {
         self.0 as f32 / 256.0
     }
