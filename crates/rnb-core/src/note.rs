@@ -78,6 +78,24 @@ impl Pitch {
         ))
     }
 
+    pub(crate) const fn to_rough_pitch_string(self) -> &'static str {
+        match (self.0.saturating_add(128) >> 8 ) % 12 {
+            0 => "E",
+            1 => "F",
+            2 => "F#/Gb",
+            3 => "G",
+            4 => "G#/Ab",
+            5 => "A",
+            6 => "A#/Bb",
+            7 => "B",
+            8 => "C",
+            9 => "C#/Db",
+            10 => "D",
+            11 => "D#/Eb",
+            _ => "H#/Ib",
+        }
+    }
+
     pub const MAX: Self = Self(u16::MAX);
     pub const MIN: Self = Self(u16::MIN);
 }
