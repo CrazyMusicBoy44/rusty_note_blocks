@@ -110,6 +110,10 @@ impl Pitch {
         }
     }
 
+    pub const fn from_u8(n: u8) -> Self {
+        Self((n as u16) << 8)
+    }
+
     pub const MAX: Self = Self(u16::MAX);
     pub const MIN: Self = Self(u16::MIN);
 }
@@ -122,7 +126,7 @@ impl fmt::Debug for Pitch {
 
 impl From<u8> for Pitch {
     fn from(n: u8) -> Self {
-        Self(u16::from(n) * 256)
+        Self::from_u8(n)
     }
 }
 
