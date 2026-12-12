@@ -91,7 +91,6 @@ impl NoteGrid {
                     .unwrap_or_default()
                     .minus(nbs::NBS_PITCH_CENTER)
             );
-            println!("{}", note.pitch.to_rough_pitch_string());
             Some(())
         }).ok_or_else(|| LoadError::new(LoadErrorKind::UnexpectedEof, "there weren't enough instruments"))?;
         Ok(thing)
