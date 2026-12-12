@@ -95,13 +95,6 @@ impl NoteGrid {
         }).ok_or_else(|| LoadError::new(LoadErrorKind::UnexpectedEof, "there weren't enough instruments"))?;
         Ok(thing)
     }
-
-    pub(crate) const fn from_vecs(
-        notes: Vec<Option<TickNotes>>,
-        layer_data: Vec<LayerData>,
-    ) -> Self {
-        Self { notes, layer_data }
-    }
 }
 
 #[derive(Default, Clone, Debug)]
