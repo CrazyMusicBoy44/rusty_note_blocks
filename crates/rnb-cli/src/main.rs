@@ -69,21 +69,21 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
 
     progress_bar.finish_and_clear();
 
-    // let progress_bar_2 = ProgressBar::new(length as u64).with_style(
-    //     ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
-    //         .unwrap_or_else(|_| ProgressStyle::default_bar()),
-    // ).with_message(format!("Writing to {}", new_file.display()));
+    let progress_bar_2 = ProgressBar::new(mixer.length_in_samples().to_u64().saturating_mul(2)).with_style(
+        ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
+            .unwrap_or_else(|_| ProgressStyle::default_bar()),
+    ).with_message(format!("Writing to {}", new_file.display()));
 
     for samples in chunks {
         for sample in samples {
             writer
                 .write_sample(sample.to_i16_sample())
                 .with_context(|| "Sample failed to write")?;
-            // progress_bar_2.inc(BUFFER_LENGTH_U64);
+            progress_bar_2.inc(1);
         }
     }
 
-    // progress_bar_2.finish_and_clear();
+    progress_bar_2.finish_and_clear();
 
     writer
         .finalize()
