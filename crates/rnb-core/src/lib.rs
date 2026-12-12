@@ -20,6 +20,7 @@ pub use note::Note;
 pub use note::NumberError;
 pub use note::Pan;
 pub use note::Pitch;
+pub use note::PitchOffset;
 pub use note::ToUsize;
 pub use note::Volume;
 
