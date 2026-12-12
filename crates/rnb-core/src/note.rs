@@ -48,7 +48,7 @@ impl Default for InstrumentIndex {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[must_use]
 pub struct Pitch(u16);
 
@@ -124,6 +124,12 @@ impl fmt::Debug for Pitch {
     }
 }
 
+impl Default for Pitch {
+    fn default() -> Self {
+        Self(128 << 8)
+    }
+}
+
 impl From<u8> for Pitch {
     fn from(n: u8) -> Self {
         Self::from_u8(n)
@@ -153,6 +159,7 @@ impl TryFrom<f32> for Pitch {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub struct PitchOffset(i32);
 
 impl PitchOffset {
