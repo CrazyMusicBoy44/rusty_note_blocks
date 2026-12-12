@@ -1,5 +1,5 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, TickNotes, Volume,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, Volume,
 };
 use std::num::NonZeroU16;
 
@@ -17,13 +17,13 @@ pub fn load_from_bytes(bytes: &[u8]) -> LoadResult<Song> {
     let (metadata, song_length, vanilla_instrument_count, layer_count) =
         parse_header(bytes, &mut index)?;
 
-    let note_grid = parse_notes(bytes, &mut index, song_length, vanilla_instrument_count)?;
+    let note_grid = parse_notes(bytes, &mut index, song_length)?;
 
     let layer_data = parse_layers(bytes, &mut index, layer_count)?;
 
     let instruments = parse_instruments(bytes, &mut index)?;
 
-    let notes = NoteGrid::from_nbs(note_grid, layer_data, &instruments)?;
+    let notes = NoteGrid::from_nbs(note_grid, layer_data, &instruments, vanilla_instrument_count)?;
 
     Ok(Song {
         metadata,
@@ -83,9 +83,8 @@ fn parse_notes(
     bytes: &[u8],
     index: &mut usize,
     song_length: u16,
-    vanilla_instrument_count: u8,
-) -> LoadResult<Vec<Option<TickNotes>>> {
-    let mut notes: Vec<Option<TickNotes>> = Vec::with_capacity(usize::from(song_length).saturating_add(1));
+) -> LoadResult<Vec<Option<Vec<(u32, NBSNote)>>>> {
+    let mut notes: Vec<Option<Vec<(u32, NBSNote)>>> = Vec::with_capacity(usize::from(song_length).saturating_add(1));
 
     let mut tick: i16 = -1;
 
@@ -105,7 +104,7 @@ fn parse_notes(
             }
         }
         let mut layer: i16 = -1;
-        let mut tick_notes: Vec<(u32, Note)> = Vec::with_capacity(16);
+        let mut tick_notes: Vec<(u32, NBSNote)> = Vec::with_capacity(16);
         loop {
             match nbs_number::<i16>(bytes, index)? {
                 ..0 => {
@@ -121,14 +120,13 @@ fn parse_notes(
                     })?;
                 }
             }
-            let note: Note = NBSNote {
+            let note = NBSNote {
                 instrument: nbs_number(bytes, index)?,
                 key: nbs_number(bytes, index)?,
                 velocity: nbs_number(bytes, index)?,
                 pan: nbs_number(bytes, index)?,
                 pitch: nbs_number(bytes, index)?,
-            }
-            .to_note(vanilla_instrument_count)?;
+            };
             tick_notes.push((
                 u32::try_from(layer).map_err(|_| {
                     LoadError::new(
@@ -147,7 +145,7 @@ fn parse_notes(
             )
         })?;
 
-        let value = Some(TickNotes::from_vec(tick_notes));
+        let value = Some(tick_notes);
         if let Some(slot) = notes.get_mut(safe_tick) {
             *slot = value;
         } else {
@@ -237,7 +235,7 @@ pub(crate) struct NBSNote {
 }
 
 impl NBSNote {
-    fn to_note(&self, vanilla_instrument_count: u8) -> LoadResult<Note> {
+    pub fn to_note(&self, _instruments: &Instruments, vanilla_instrument_count: u8) -> LoadResult<Note> {
         let instrument_index = self
             .instrument
             .checked_sub(vanilla_instrument_count)

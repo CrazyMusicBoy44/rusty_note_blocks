@@ -1,4 +1,4 @@
-use crate::{Instruments, LoadError, LoadErrorKind, Note, Pan, ToUsize, Volume, nbs};
+use crate::{Instruments, LoadError, LoadErrorKind, Note, Pan, ToUsize, Volume, nbs::NBSNote};
 
 #[derive(Default, Clone, Debug)]
 pub struct NoteGrid {
@@ -81,19 +81,12 @@ impl NoteGrid {
             })
     }
 
-    pub(crate) fn from_nbs(notes: Vec<Option<TickNotes>>, layer_data: Vec<LayerData>, instruments: &Instruments) -> Result<Self, LoadError> {
-        let mut thing = Self { notes, layer_data };
-        thing.iter_mut().try_for_each(|(_point, note)| {
-            note.pitch = note.pitch.offset_clamped(
-                instruments
-                    .get_instrument(note.instrument_index)?
-                    .pitch_center
-                    .unwrap_or_default()
-                    .minus(nbs::NBS_PITCH_CENTER)
-            );
-            Some(())
-        }).ok_or_else(|| LoadError::new(LoadErrorKind::UnexpectedEof, "there weren't enough instruments"))?;
-        Ok(thing)
+    pub(crate) fn from_nbs(nbs_notes: Vec<Option<Vec<(u32, NBSNote)>>>, layer_data: Vec<LayerData>, instruments: &Instruments, vanilla_instrument_count: u8) -> Self {
+        let notes: Vec<Option<TickNotes>> = nbs_notes.into_iter().map(|opt_tick| opt_tick.map(|tick| {
+            let tick_notes: Vec<(u32, Note)> = tick.iter().filter_map(|&(y, nbs_note)| Some((y, nbs_note.to_note(instruments, vanilla_instrument_count).ok()?))).collect();
+            TickNotes::from_vec(tick_notes)
+        })).collect();
+        Self{ notes, layer_data }
     }
 }
 
