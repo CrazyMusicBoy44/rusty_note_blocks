@@ -1,5 +1,7 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult,
+    Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata,
+    Tempo, Volume,
 };
 use std::num::NonZeroU16;
 
@@ -269,7 +271,9 @@ impl NBSNote {
                     index: NonZeroU16::MIN.saturating_add(u16::from(custom_idx)),
                 },
             );
-        let instrument = instruments.get_instrument(instrument_index).ok_or_else(|| LoadError::new(LoadErrorKind::UnexpectedEof, "no instrument???"))?;
+        let instrument = instruments
+            .get_instrument(instrument_index)
+            .ok_or_else(|| LoadError::new(LoadErrorKind::UnexpectedEof, "no instrument???"))?;
 
         Ok(Note {
             instrument_index,
@@ -277,7 +281,10 @@ impl NBSNote {
                 kind: LoadErrorKind::Number(err),
                 message: format!("Note volume was bad ({})", self.velocity),
             })?,
-            pitch: instrument.pitch_center.unwrap_or_default().offset_clamped(PitchOffset::from_nbs_key_and_pitch(self.key, self.pitch)),
+            pitch: instrument
+                .pitch_center
+                .unwrap_or_default()
+                .offset_clamped(PitchOffset::from_nbs_key_and_pitch(self.key, self.pitch)),
             pan: Pan::from_nbs(self.pan).map_err(|err| LoadError {
                 kind: LoadErrorKind::Number(err),
                 message: format!("Note pan was bad ({})", self.pan),
