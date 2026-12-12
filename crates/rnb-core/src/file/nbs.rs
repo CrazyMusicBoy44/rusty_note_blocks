@@ -5,7 +5,7 @@ use crate::{
 };
 use std::num::NonZeroU16;
 
-pub const NBS_PITCH_CENTER: Pitch = Pitch::from_u8(45);
+pub const DEFAULT_PITCH_CENTER: Pitch = Pitch::from_u8(45);
 
 /// Parses a nbs file from a byte array
 ///
@@ -284,7 +284,7 @@ impl NBSNote {
             pitch: instrument
                 .pitch_center
                 .unwrap_or_default()
-                .offset_clamped(PitchOffset::from_nbs_key_and_pitch(self.key, self.pitch)),
+                .offset_clamped(PitchOffset::from_nbs(self.key, self.pitch)),
             pan: Pan::from_nbs(self.pan).map_err(|err| LoadError {
                 kind: LoadErrorKind::Number(err),
                 message: format!("Note pan was bad ({})", self.pan),
