@@ -158,9 +158,8 @@ impl PitchOffset {
 
     #[allow(clippy::as_conversions)]
     pub(crate) const fn from_nbs_key_and_pitch(key: i8, pitch: i16) -> Self {
-        let expanded: i32 = (key as i32)
-            .saturating_mul(100)
-            .saturating_add(pitch as i32)
+        let expanded: i32 = ((key as i32) << 8)
+            .saturating_add((pitch as i32).saturating_mul(256) / 100)
             .saturating_sub(nbs::NBS_PITCH_CENTER.0 as i32);
         Self(expanded)
     }
