@@ -85,6 +85,10 @@ fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, u1
     Ok((metadata, song_length, vanilla_instrument_count, layer_count))
 }
 
+#[expect(
+    clippy::type_complexity,
+    reason = "its just immediately ?ed and then passed onto the notegrid parser"
+)]
 fn parse_notes(
     bytes: &[u8],
     index: &mut usize,
