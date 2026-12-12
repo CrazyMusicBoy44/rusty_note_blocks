@@ -94,7 +94,8 @@ impl Pitch {
         PitchOffset(self.0 as i32 - other.0 as i32)
     }
 
-    pub(crate) const fn to_rough_pitch_string(self) -> &'static str {
+    #[must_use]
+    pub const fn to_rough_pitch_string(self) -> &'static str {
         match (self.0.saturating_add(128) >> 8 ) % 12 {
             0 => "E",
             1 => "F",
