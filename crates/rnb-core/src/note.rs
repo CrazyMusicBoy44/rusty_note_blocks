@@ -79,6 +79,15 @@ impl Pitch {
         ))
     }
 
+    pub fn offset_clamped(self, offset: i32) -> Self {
+        let sum = i32::from(self.0).saturating_add(offset);
+        match u16::try_from(sum) {
+            Ok(val) => Self(val),
+            Err(_) if sum < 0 => Self::MIN,
+            Err(_) => Self::MAX,
+        }
+    }
+
     pub(crate) const fn to_rough_pitch_string(self) -> &'static str {
         match (self.0.saturating_add(128) >> 8 ) % 12 {
             0 => "E",
