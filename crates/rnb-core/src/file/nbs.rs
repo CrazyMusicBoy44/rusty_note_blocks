@@ -251,7 +251,7 @@ pub(crate) struct NBSNote {
 
 impl NBSNote {
     pub fn to_note(
-        &self,
+        self,
         _instruments: &Instruments,
         vanilla_instrument_count: u8,
     ) -> LoadResult<Note> {
