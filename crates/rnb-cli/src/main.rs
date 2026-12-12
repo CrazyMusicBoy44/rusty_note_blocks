@@ -50,8 +50,8 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
                 .unwrap_or_else(|_| ProgressStyle::default_bar()),
         )
         .with_message(format!("Mixing song {}", song.metadata.name));
-    println!("length is {}", mixer.length_in_samples());
-    println!("length of longest sound is {}", mixer.longest_in_samples());
+    // println!("length is {}", mixer.length_in_samples());
+    // println!("length of longest sound is {}", mixer.longest_in_samples());
     let new_file = file.with_extension("wav");
 
     let mut writer =
