@@ -3,6 +3,8 @@ use crate::{
 };
 use std::num::NonZeroU16;
 
+pub const NBS_PITCH_CENTER: Pitch = Pitch::from_u8(45);
+
 /// Parses a nbs file from a byte array
 ///
 /// # Errors
