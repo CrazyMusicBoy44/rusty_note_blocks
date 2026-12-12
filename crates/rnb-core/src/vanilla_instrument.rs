@@ -3,10 +3,17 @@ use crate::{Instrument, Pitch, RawImage, RawSound};
 pub const NUM_VANILLA_INSTRUMENTS: usize = 20;
 
 macro_rules! include_vanilla_instrument {
-    ($name:expr, $pitch:expr, $file:expr) => {
+    ($name:expr, None, $file:literal) => {
+        include_vanilla_instrument!(@build $name, None, $file)
+    };
+    ($name:expr, $pitch:expr, $file:literal) => {{
+        let pitch: u8 = $pitch;
+        include_vanilla_instrument!(@build $name, Some(Pitch::from(pitch)), $file)
+    }};
+    (@build $name:expr, $pitch_center:expr, $file:literal) => {
         Instrument {
             name: String::from($name),
-            pitch_center: Pitch::from($pitch),
+            pitch_center: $pitch_center,
             raw_image: RawImage::from(
                 &include_bytes!(concat!("../../../assets/textures/vanilla/", $file, ".png"))[..],
             ),
@@ -21,9 +28,9 @@ pub fn vanilla_instruments() -> Vec<Instrument> {
     vec![
         include_vanilla_instrument!("Harp", 134, "harp"),
         include_vanilla_instrument!("Bass", 110, "bass"),
-        include_vanilla_instrument!("Bass Drum", 128, "bass_drum"),
-        include_vanilla_instrument!("Snare Drum", 128, "snare"),
-        include_vanilla_instrument!("Click", 128, "click"),
+        include_vanilla_instrument!("Bass Drum", None, "bass_drum"),
+        include_vanilla_instrument!("Snare Drum", None, "snare"),
+        include_vanilla_instrument!("Click", None, "click"),
         include_vanilla_instrument!("Guitar", 122, "guitar"),
         include_vanilla_instrument!("Flute", 146, "flute"),
         include_vanilla_instrument!("Bell", 158, "bell"),

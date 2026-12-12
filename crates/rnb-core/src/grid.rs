@@ -88,6 +88,7 @@ impl NoteGrid {
                 instruments
                     .get_instrument(note.instrument_index)?
                     .pitch_center
+                    .unwrap_or_default()
                     .minus(nbs::NBS_PITCH_CENTER)
             );
             println!("{}", note.pitch.to_rough_pitch_string());

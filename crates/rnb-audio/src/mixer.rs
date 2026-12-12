@@ -180,7 +180,7 @@ impl NoteEventList {
                         - song
                             .instruments
                             .get_instrument_from_note(note)
-                            .map_or_default(|inst| inst.pitch_center.to_f32()))
+                            .map_or_default(|inst| inst.pitch_center.unwrap_or_default().to_f32()))
                         / 12.0)
                         .exp2(),
                 })

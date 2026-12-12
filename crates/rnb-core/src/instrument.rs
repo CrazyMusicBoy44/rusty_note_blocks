@@ -4,7 +4,7 @@ use std::{borrow::Cow, num::NonZeroU16};
 #[derive(Clone, Debug)]
 pub struct Instrument {
     pub name: String,
-    pub pitch_center: Pitch,
+    pub pitch_center: Option<Pitch>,
     pub raw_image: RawImage,
     pub raw_sound: RawSound,
 }
