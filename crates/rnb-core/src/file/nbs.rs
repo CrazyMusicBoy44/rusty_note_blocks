@@ -18,10 +18,12 @@ pub fn load_from_bytes(bytes: &[u8]) -> LoadResult<Song> {
         parse_header(bytes, &mut index)?;
 
     let note_grid = parse_notes(bytes, &mut index, song_length, vanilla_instrument_count)?;
+
     let layer_data = parse_layers(bytes, &mut index, layer_count)?;
-    let notes = NoteGrid::from_vecs(note_grid, layer_data);
 
     let instruments = parse_instruments(bytes, &mut index)?;
+
+    let notes = NoteGrid::from_nbs(note_grid, layer_data, &instruments)?;
 
     Ok(Song {
         metadata,
