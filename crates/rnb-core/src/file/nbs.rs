@@ -98,7 +98,7 @@ fn parse_notes(
     let mut notes: Vec<Option<Vec<(u32, NBSNote)>>> =
         Vec::with_capacity(usize::from(song_length).saturating_add(1));
 
-    let mut tick: i16 = -1;
+    let mut tick: i32 = -1;
 
     loop {
         match nbs_number::<i16>(bytes, index)? {
@@ -110,7 +110,7 @@ fn parse_notes(
             }
             0 => break,
             val => {
-                tick = tick.checked_add(val).ok_or_else(|| {
+                tick = tick.checked_add(i32::from(val)).ok_or_else(|| {
                     LoadError::new(
                         LoadErrorKind::Number(NumberError::OutOfBounds),
                         "Tick delta overflowed",
