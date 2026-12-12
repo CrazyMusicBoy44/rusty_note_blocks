@@ -227,7 +227,8 @@ fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments>
     Ok(Instruments::from_custom_instruments(custom_instruments))
 }
 
-struct NBSNote {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) struct NBSNote {
     instrument: u8,
     key: i8,
     velocity: i8,
