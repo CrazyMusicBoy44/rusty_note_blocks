@@ -4,6 +4,8 @@ use std::{
     num::NonZeroU16,
 };
 
+use crate::nbs;
+
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct Note {
     pub instrument_index: InstrumentIndex,
@@ -57,26 +59,6 @@ impl Pitch {
     #[allow(clippy::as_conversions)]
     pub const fn to_f32(self) -> f32 {
         self.0 as f32 / 256.0
-    }
-
-    /// Returns a U8F8 based on raw NBS `key` and `pitch` values
-    ///
-    /// # Errors
-    ///
-    /// [`NumberError::WasNegative`] if the resulting key/pitch combo would be below 0 (only possible with negative
-    /// pitch)
-    /// [`NumberError::OutOfBounds`] if the pitch is abnormally large
-    pub fn from_nbs_key_and_pitch(key: i8, pitch: i16) -> Result<Self, NumberError> {
-        let expanded: u32 = (i32::from(key)
-            .saturating_mul(100)
-            .saturating_add(i32::from(pitch)))
-        .try_into()
-        .map_err(|_| NumberError::WasNegative)?;
-
-        Ok(Self(
-            u16::try_from(expanded.saturating_mul(256) / 100)
-                .map_err(|_| NumberError::OutOfBounds)?,
-        ))
     }
 
     pub fn offset_clamped(self, offset: PitchOffset) -> Self {
@@ -172,6 +154,15 @@ impl PitchOffset {
     #[allow(clippy::as_conversions, clippy::cast_precision_loss)]
     pub const fn to_f32(self) -> f32 {
         self.0 as f32 / 256.0
+    }
+
+    #[allow(clippy::as_conversions)]
+    pub(crate) const fn from_nbs_key_and_pitch(key: i8, pitch: i16) -> Self {
+        let expanded: i32 = (key as i32)
+            .saturating_mul(100)
+            .saturating_add(pitch as i32)
+            .saturating_sub(nbs::NBS_PITCH_CENTER.0 as i32);
+        Self(expanded)
     }
 }
 
