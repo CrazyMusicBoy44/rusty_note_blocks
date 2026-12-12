@@ -79,13 +79,17 @@ impl Pitch {
         ))
     }
 
-    pub fn offset_clamped(self, offset: i32) -> Self {
-        let sum = i32::from(self.0).saturating_add(offset);
+    pub fn offset_clamped(self, offset: PitchOffset) -> Self {
+        let sum = i32::from(self.0).saturating_add(offset.0);
         match u16::try_from(sum) {
             Ok(val) => Self(val),
             Err(_) if sum < 0 => Self::MIN,
             Err(_) => Self::MAX,
         }
+    }
+
+    pub fn minus(self, other: Self) -> PitchOffset {
+        PitchOffset(self.0 as i32 - other.0 as i32)
     }
 
     pub(crate) const fn to_rough_pitch_string(self) -> &'static str {
@@ -142,6 +146,16 @@ impl TryFrom<f32> for Pitch {
             clippy::as_conversions
         )]
         Ok(Self(scaled as u16))
+    }
+}
+
+pub struct PitchOffset(i32);
+
+impl PitchOffset {
+    #[must_use]
+    #[allow(clippy::as_conversions)]
+    pub const fn to_f32(self) -> f32 {
+        self.0 as f32 / 256.0
     }
 }
 
