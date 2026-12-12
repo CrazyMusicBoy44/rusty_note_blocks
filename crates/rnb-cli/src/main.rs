@@ -46,7 +46,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     let mixer = Mixer::new(&song);
     let progress_bar = ProgressBar::new(mixer.length_in_samples().to_u64())
         .with_style(
-            ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
+            ProgressStyle::with_template("{wide_bar} {percent}% {msg}")
                 .unwrap_or_else(|_| ProgressStyle::default_bar()),
         )
         .with_message(format!("Mixing song {}", song.metadata.name));
@@ -70,7 +70,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     progress_bar.finish_and_clear();
 
     let progress_bar_2 = ProgressBar::new(mixer.length_in_samples().to_u64().saturating_mul(2)).with_style(
-        ProgressStyle::with_template("{wide_bar} {pos}/{len} {msg}")
+        ProgressStyle::with_template("{wide_bar} {percent}% {msg}")
             .unwrap_or_else(|_| ProgressStyle::default_bar()),
     ).with_message(format!("Writing to {}", new_file.display()));
 
