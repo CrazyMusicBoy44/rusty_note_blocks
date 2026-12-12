@@ -1,4 +1,4 @@
-use crate::{Instruments, LoadError, LoadErrorKind, Note, Pan, ToUsize, Volume, nbs::NBSNote};
+use crate::{Instruments, Note, Pan, ToUsize, Volume, nbs::NBSNote};
 
 #[derive(Default, Clone, Debug)]
 pub struct NoteGrid {
