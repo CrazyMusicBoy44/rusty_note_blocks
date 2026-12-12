@@ -150,39 +150,36 @@ impl NoteEventList {
             notes: song
                 .notes
                 .iter()
-                .map(|(point, note)| NoteEvent {
-                    x_as_samples: round_f64_to_usize(
-                        (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
-                    ),
-                    instrument_index: match note.instrument_index {
-                        InstrumentIndex::Vanilla { index } => usize::from(index.get() - 1),
-                        InstrumentIndex::Custom { index } => {
-                            usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
-                        }
-                    },
-                    stereo_gain: StereoGain::pan_gains(
-                        note.pan.combine_normalized(
-                            song.notes
-                                .layer_data()
-                                .get(point.y.to_usize())
-                                .map_or_default(|layer| layer.pan),
+                .map(|(point, note)| {
+                    let layer = song.notes.layer_data().get(point.y.to_usize());
+
+                    NoteEvent {
+                        x_as_samples: round_f64_to_usize(
+                            (f64::from(point.x) * 48_000.0 / song.metadata.tempo.as_tps()).round(),
                         ),
-                    )
-                    .scale(
-                        note.volume.to_f32()
-                            * song
-                                .notes
-                                .layer_data()
-                                .get(point.y.to_usize())
-                                .map_or_default(|layer| layer.volume.to_f32()),
-                    ),
-                    pitch_as_mult: ((note.pitch.to_f32()
-                        - song
-                            .instruments
-                            .get_instrument_from_note(note)
-                            .map_or_default(|inst| inst.pitch_center.unwrap_or_default().to_f32()))
-                        / 12.0)
-                        .exp2(),
+                        instrument_index: match note.instrument_index {
+                            InstrumentIndex::Vanilla { index } => usize::from(index.get() - 1),
+                            InstrumentIndex::Custom { index } => {
+                                usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
+                            }
+                        },
+                        stereo_gain: StereoGain::pan_gains(
+                            note.pan.combine_normalized(
+                                layer.map_or_default(|layer| layer.pan),
+                            ),
+                        )
+                        .scale(
+                            note.volume.to_f32()
+                                * layer.map_or_default(|layer| layer.volume.to_f32()),
+                        ),
+                        pitch_as_mult: ((note.pitch.to_f32()
+                            - song
+                                .instruments
+                                .get_instrument_from_note(note)
+                                .map_or_default(|inst| inst.pitch_center.unwrap_or_default().to_f32()))
+                            / 12.0)
+                            .exp2(),
+                    }
                 })
                 .collect(),
             longest_sound_length,
