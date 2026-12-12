@@ -96,7 +96,7 @@ impl Pitch {
 
     #[must_use]
     pub const fn to_rough_pitch_string(self) -> &'static str {
-        match (self.0.saturating_add(128) >> 8 ) % 12 {
+        match (self.0.saturating_add(128) >> 8) % 12 {
             0 => "E",
             1 => "F",
             2 => "F#/Gb",

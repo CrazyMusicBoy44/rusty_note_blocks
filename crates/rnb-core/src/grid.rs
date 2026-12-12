@@ -81,12 +81,32 @@ impl NoteGrid {
             })
     }
 
-    pub(crate) fn from_nbs(nbs_notes: Vec<Option<Vec<(u32, NBSNote)>>>, layer_data: Vec<LayerData>, instruments: &Instruments, vanilla_instrument_count: u8) -> Self {
-        let notes: Vec<Option<TickNotes>> = nbs_notes.into_iter().map(|opt_tick| opt_tick.map(|tick| {
-            let tick_notes: Vec<(u32, Note)> = tick.iter().filter_map(|&(y, nbs_note)| Some((y, nbs_note.to_note(instruments, vanilla_instrument_count).ok()?))).collect();
-            TickNotes::from_vec(tick_notes)
-        })).collect();
-        Self{ notes, layer_data }
+    pub(crate) fn from_nbs(
+        nbs_notes: Vec<Option<Vec<(u32, NBSNote)>>>,
+        layer_data: Vec<LayerData>,
+        instruments: &Instruments,
+        vanilla_instrument_count: u8,
+    ) -> Self {
+        let notes: Vec<Option<TickNotes>> = nbs_notes
+            .into_iter()
+            .map(|opt_tick| {
+                opt_tick.map(|tick| {
+                    let tick_notes: Vec<(u32, Note)> = tick
+                        .iter()
+                        .filter_map(|&(y, nbs_note)| {
+                            Some((
+                                y,
+                                nbs_note
+                                    .to_note(instruments, vanilla_instrument_count)
+                                    .ok()?,
+                            ))
+                        })
+                        .collect();
+                    TickNotes::from_vec(tick_notes)
+                })
+            })
+            .collect();
+        Self { notes, layer_data }
     }
 }
 

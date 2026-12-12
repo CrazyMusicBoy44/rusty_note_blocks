@@ -1,5 +1,6 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, Volume,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult,
+    Note, NoteGrid, NumberError, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, Volume,
 };
 use std::num::NonZeroU16;
 
@@ -23,7 +24,12 @@ pub fn load_from_bytes(bytes: &[u8]) -> LoadResult<Song> {
 
     let instruments = parse_instruments(bytes, &mut index)?;
 
-    let notes = NoteGrid::from_nbs(note_grid, layer_data, &instruments, vanilla_instrument_count)?;
+    let notes = NoteGrid::from_nbs(
+        note_grid,
+        layer_data,
+        &instruments,
+        vanilla_instrument_count,
+    );
 
     Ok(Song {
         metadata,
@@ -84,7 +90,8 @@ fn parse_notes(
     index: &mut usize,
     song_length: u16,
 ) -> LoadResult<Vec<Option<Vec<(u32, NBSNote)>>>> {
-    let mut notes: Vec<Option<Vec<(u32, NBSNote)>>> = Vec::with_capacity(usize::from(song_length).saturating_add(1));
+    let mut notes: Vec<Option<Vec<(u32, NBSNote)>>> =
+        Vec::with_capacity(usize::from(song_length).saturating_add(1));
 
     let mut tick: i16 = -1;
 
@@ -99,7 +106,10 @@ fn parse_notes(
             0 => break,
             val => {
                 tick = tick.checked_add(val).ok_or_else(|| {
-                    LoadError::new(LoadErrorKind::Number(NumberError::OutOfBounds), "Tick delta overflowed")
+                    LoadError::new(
+                        LoadErrorKind::Number(NumberError::OutOfBounds),
+                        "Tick delta overflowed",
+                    )
                 })?;
             }
         }
@@ -116,7 +126,10 @@ fn parse_notes(
                 0 => break,
                 val => {
                     layer = layer.checked_add(val).ok_or_else(|| {
-                        LoadError::new(LoadErrorKind::Number(NumberError::OutOfBounds), "Layer delta overflowed")
+                        LoadError::new(
+                            LoadErrorKind::Number(NumberError::OutOfBounds),
+                            "Layer delta overflowed",
+                        )
                     })?;
                 }
             }
@@ -210,12 +223,14 @@ fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments>
 
         let custom_instrument = Instrument {
             name: custom_instrument_name,
-            pitch_center: Some(Pitch::from(u8::try_from(custom_instrument_key).map_err(|_| {
-                LoadError::new(
-                    LoadErrorKind::Number(NumberError::WasNegative),
-                    "Custom Instrument key was negative",
-                )
-            })?)),
+            pitch_center: Some(Pitch::from(u8::try_from(custom_instrument_key).map_err(
+                |_| {
+                    LoadError::new(
+                        LoadErrorKind::Number(NumberError::WasNegative),
+                        "Custom Instrument key was negative",
+                    )
+                },
+            )?)),
             raw_image: RawImage::default(),
             raw_sound: RawSound::default(),
         };
@@ -235,7 +250,11 @@ pub(crate) struct NBSNote {
 }
 
 impl NBSNote {
-    pub fn to_note(&self, _instruments: &Instruments, vanilla_instrument_count: u8) -> LoadResult<Note> {
+    pub fn to_note(
+        &self,
+        _instruments: &Instruments,
+        vanilla_instrument_count: u8,
+    ) -> LoadResult<Note> {
         let instrument_index = self
             .instrument
             .checked_sub(vanilla_instrument_count)
@@ -254,9 +273,14 @@ impl NBSNote {
                 kind: LoadErrorKind::Number(err),
                 message: format!("Note volume was bad ({})", self.velocity),
             })?,
-            pitch: Pitch::from_nbs_key_and_pitch(self.key, self.pitch).map_err(|err| LoadError {
-                kind: LoadErrorKind::Number(err),
-                message: format!("Note pitch was bad (key: {}, pitch: {})", self.key, self.pitch),
+            pitch: Pitch::from_nbs_key_and_pitch(self.key, self.pitch).map_err(|err| {
+                LoadError {
+                    kind: LoadErrorKind::Number(err),
+                    message: format!(
+                        "Note pitch was bad (key: {}, pitch: {})",
+                        self.key, self.pitch
+                    ),
+                }
             })?,
             pan: Pan::from_nbs(self.pan).map_err(|err| LoadError {
                 kind: LoadErrorKind::Number(err),

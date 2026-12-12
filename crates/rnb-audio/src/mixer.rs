@@ -164,9 +164,8 @@ impl NoteEventList {
                             }
                         },
                         stereo_gain: StereoGain::pan_gains(
-                            note.pan.combine_normalized(
-                                layer.map_or_default(|layer| layer.pan),
-                            ),
+                            note.pan
+                                .combine_normalized(layer.map_or_default(|layer| layer.pan)),
                         )
                         .scale(
                             note.volume.to_f32()
@@ -176,7 +175,9 @@ impl NoteEventList {
                             - song
                                 .instruments
                                 .get_instrument_from_note(note)
-                                .map_or_default(|inst| inst.pitch_center.unwrap_or_default().to_f32()))
+                                .map_or_default(|inst| {
+                                    inst.pitch_center.unwrap_or_default().to_f32()
+                                }))
                             / 12.0)
                             .exp2(),
                     }
