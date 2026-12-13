@@ -7,25 +7,23 @@ pub struct Tab<P: Platform> {
     scene_rect: egui::Rect,
     song: Song,
     texture_cache: TextureCache,
-    platform: P,
     state: State<P>,
     sound_cache: SoundCache,
 }
 
 impl<P: Platform> Tab<P> {
         #[must_use]
-    pub fn new(_ctx: &egui::Context, song: Song, platform: P) -> Self {
+    pub fn new(_ctx: &egui::Context, song: Song) -> Self {
         Self {
             scene_rect: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(30.0, 30.0)),
             texture_cache: TextureCache::default(),
-            platform,
             state: State::Editing,
             sound_cache: SoundCache::new(&song.instruments),
             song,
         }
     }
 
-    pub fn show(&mut self, ui: &mut egui::Ui, _platform: P) {
+    pub fn show(&mut self, ui: &mut egui::Ui) {
         if ui.input(|i| i.key_released(egui::Key::Space)) {
             match self.state {
                 State::Editing => {

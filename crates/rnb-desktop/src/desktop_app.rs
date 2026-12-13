@@ -10,14 +10,14 @@ pub struct DesktopApp {
 impl DesktopApp {
     pub fn new(cc: &CreationContext<'_>) -> Result<Self, Error> {
         Ok(Self {
-            app_ui: Gui::new(&cc.egui_ctx, DesktopPlatform {}),
+            app_ui: Gui::new(&cc.egui_ctx),
         })
     }
 }
 
 impl eframe::App for DesktopApp {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
-        self.app_ui.show(ui, DesktopPlatform {});
+        self.app_ui.show(ui);
     }
 }
 

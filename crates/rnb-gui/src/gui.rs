@@ -8,21 +8,21 @@ pub struct Gui<P: Platform> {
 
 impl<P: Platform> Gui<P> {
     #[must_use]
-    pub fn new(ctx: &Context, platform: P) -> Self {
-        let tab = new_tab_pick_file(ctx, platform);
+    pub fn new(ctx: &Context) -> Self {
+        let tab = new_tab_pick_file(ctx);
 
         Self { tab }
     }
 
-    pub fn show(&mut self, ui: &mut egui::Ui, platform: P) {
+    pub fn show(&mut self, ui: &mut egui::Ui) {
         if let Some(ref mut tab) = self.tab {
-            tab.show(ui, platform);
+            tab.show(ui);
         }
     }
 }
 
-fn new_tab_pick_file<P: Platform>(ctx: &Context, platform: P) -> Option<Tab<P>> {
+fn new_tab_pick_file<P: Platform>(ctx: &Context) -> Option<Tab<P>> {
     let bytes = P::pick_file()?;
     let song = nbs::load_from_bytes(&bytes.1).ok()?;
-    Some(Tab::new(ctx, song, platform))
+    Some(Tab::new(ctx, song))
 }
