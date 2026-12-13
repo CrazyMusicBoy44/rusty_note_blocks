@@ -1,6 +1,6 @@
+use crate::{Platform, Tab};
 use egui::Context;
 use rnb_core::nbs;
-use crate::{Platform, Tab};
 
 pub struct Gui<P: Platform> {
     tab: Option<Tab<P>>,

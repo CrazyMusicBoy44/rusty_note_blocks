@@ -1,7 +1,7 @@
-use std::collections::HashMap;
+use crate::{AudioSession, Platform, State};
 use rnb_audio::{Mixer, SoundCache};
 use rnb_core::{GridPoint, GridRect, InstrumentIndex, Instruments, Note, Song, ToUsize};
-use crate::{AudioSession, Platform, State};
+use std::collections::HashMap;
 
 pub struct Tab<P: Platform> {
     scene_rect: egui::Rect,
@@ -12,7 +12,7 @@ pub struct Tab<P: Platform> {
 }
 
 impl<P: Platform> Tab<P> {
-        #[must_use]
+    #[must_use]
     pub fn new(_ctx: &egui::Context, song: Song) -> Self {
         Self {
             scene_rect: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(30.0, 30.0)),
@@ -27,9 +27,10 @@ impl<P: Platform> Tab<P> {
         if ui.input(|i| i.key_released(egui::Key::Space)) {
             match self.state {
                 State::Editing => {
-                    self.state = State::Playing(P::create_audio_session(
-                        Mixer::from_sound_cache(&self.song, self.sound_cache.clone()),
-                    ));
+                    self.state = State::Playing(P::create_audio_session(Mixer::from_sound_cache(
+                        &self.song,
+                        self.sound_cache.clone(),
+                    )));
                 }
                 State::Playing(_) => {
                     self.state = State::Editing;

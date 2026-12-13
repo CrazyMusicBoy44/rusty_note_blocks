@@ -1,7 +1,7 @@
-use std::path::PathBuf;
 use crate::audio::DesktopAudio;
 use rnb_audio::Mixer;
 use rnb_gui::Platform;
+use std::path::PathBuf;
 
 pub struct DesktopPlatform {}
 
