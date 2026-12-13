@@ -5,7 +5,6 @@ use crate::{AudioSession, Platform, State};
 
 pub struct Tab<P: Platform> {
     scene_rect: egui::Rect,
-    // scene_rect_bounds: egui::Rect,
     song: Song,
     texture_cache: TextureCache,
     platform: P,
@@ -18,7 +17,6 @@ impl<P: Platform> Tab<P> {
     pub fn new(_ctx: &egui::Context, song: Song, platform: P) -> Self {
         Self {
             scene_rect: egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(30.0, 30.0)),
-            // scene_rect_bounds: egui::Rect::from_min_max(egui::pos2(0.0, 0.0),egui::pos2(30.0, 30.0),),
             texture_cache: TextureCache::default(),
             platform,
             state: State::Editing,
@@ -49,7 +47,6 @@ impl<P: Platform> Tab<P> {
         egui::CentralPanel::default().show(ui, |ui| {
             egui::Scene::new()
                 .zoom_range(4.0..=1024.0)
-                // .scene_rect_bounds(self.scene_rect_bounds)
                 .drag_pan_buttons(egui::DragPanButtons::MIDDLE)
                 .show(ui, &mut self.scene_rect, |ui| {
                     let clip_rect = ui.clip_rect();
