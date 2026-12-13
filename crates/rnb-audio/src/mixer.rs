@@ -163,7 +163,7 @@ impl NoteEventList {
                                 usize::from(index.get()) + NUM_VANILLA_INSTRUMENTS
                             }
                         },
-                        stereo_gain: StereoGain::pan_gains(
+                        stereo_gain: StereoGain::from_normalized_pan(
                             note.pan
                                 .combine_normalized(layer.map_or_default(|layer| layer.pan)),
                         )
@@ -211,7 +211,7 @@ struct StereoGain {
 }
 
 impl StereoGain {
-    pub fn pan_gains(normalized_pan: f32) -> Self {
+    pub fn from_normalized_pan(normalized_pan: f32) -> Self {
         let p = normalized_pan.clamp(-1.0, 1.0);
         let angle = (p + 1.0) * std::f32::consts::FRAC_PI_4;
         let (right, left) = angle.sin_cos();
