@@ -1,10 +1,7 @@
 use crate::platform::DesktopPlatform;
 use anyhow::{Context, Error};
 use eframe::{CreationContext, Frame, NativeOptions, egui::Ui};
-use rfd::FileDialog;
-use rnb_core::nbs::load_from_bytes;
 use rnb_gui::Gui;
-use std::fs;
 
 pub struct DesktopApp {
     app_ui: Gui<DesktopPlatform>,
@@ -12,14 +9,8 @@ pub struct DesktopApp {
 
 impl DesktopApp {
     pub fn new(cc: &CreationContext<'_>) -> Result<Self, Error> {
-        let file_path = FileDialog::new()
-            .pick_file()
-            .context("File dialog didn't return a thing")?;
-        let song_bytes = fs::read(file_path).context("couldn't read file")?;
-        let song = load_from_bytes(&song_bytes)?;
-
         Ok(Self {
-            app_ui: Gui::new(&cc.egui_ctx, song, DesktopPlatform {}),
+            app_ui: Gui::new(&cc.egui_ctx, DesktopPlatform {}),
         })
     }
 }
