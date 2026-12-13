@@ -1,6 +1,6 @@
 use rnb_audio::Mixer;
 
-pub trait Platform: Copy {
+pub trait Platform {
     type AudioSession: AudioSession;
 
     fn create_audio_session(mixer: Mixer) -> Self::AudioSession;

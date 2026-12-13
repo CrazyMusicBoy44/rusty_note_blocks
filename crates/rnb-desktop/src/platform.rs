@@ -3,7 +3,6 @@ use crate::audio::DesktopAudio;
 use rnb_audio::Mixer;
 use rnb_gui::Platform;
 
-#[derive(Clone, Copy)]
 pub struct DesktopPlatform {}
 
 impl Platform for DesktopPlatform {
