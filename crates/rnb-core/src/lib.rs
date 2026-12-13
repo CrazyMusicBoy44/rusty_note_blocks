@@ -14,6 +14,7 @@ pub use file::LoadError;
 pub use file::LoadErrorKind;
 pub use file::LoadResult;
 pub use file::nbs;
+pub use file::rnbf;
 
 pub use note::InstrumentIndex;
 pub use note::Note;
