@@ -22,7 +22,7 @@ impl<P: Platform> Gui<P> {
 }
 
 fn new_tab_pick_file<P: Platform>(ctx: &Context, platform: P) -> Option<Tab<P>> {
-    let bytes = platform.pick_file()?;
+    let bytes = P::pick_file()?;
     let song = nbs::load_from_bytes(&bytes.1).ok()?;
     Some(Tab::new(ctx, song, platform))
 }

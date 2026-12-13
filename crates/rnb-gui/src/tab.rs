@@ -29,7 +29,7 @@ impl<P: Platform> Tab<P> {
         if ui.input(|i| i.key_released(egui::Key::Space)) {
             match self.state {
                 State::Editing => {
-                    self.state = State::Playing(self.platform.create_audio_session(
+                    self.state = State::Playing(P::create_audio_session(
                         Mixer::from_sound_cache(&self.song, self.sound_cache.clone()),
                     ));
                 }
