@@ -1,5 +1,4 @@
 use crate::platform::DesktopPlatform;
-use anyhow::{Context, Error};
 use eframe::{CreationContext, Frame, NativeOptions, egui::Ui};
 use rnb_gui::Gui;
 
@@ -8,10 +7,10 @@ pub struct DesktopApp {
 }
 
 impl DesktopApp {
-    pub fn new(cc: &CreationContext<'_>) -> Result<Self, Error> {
-        Ok(Self {
+    pub fn new(cc: &CreationContext<'_>) -> Self {
+        Self {
             app_ui: Gui::new(&cc.egui_ctx),
-        })
+        }
     }
 }
 
@@ -27,7 +26,7 @@ pub fn run() -> eframe::Result {
         NativeOptions::default(),
         Box::new(|creation_context| {
             Ok(Box::new(
-                DesktopApp::new(creation_context).context("failed to make app")?,
+                DesktopApp::new(creation_context),
             ))
         }),
     )
