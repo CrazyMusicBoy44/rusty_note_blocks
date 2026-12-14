@@ -1,10 +1,12 @@
+mod cli;
 use anyhow::{Context, Error};
-use clap::{Parser, Subcommand};
+use clap::Parser;
 use hound::WavWriter;
 use indicatif::{ProgressBar, ProgressStyle};
 use rayon::prelude::*;
 use rnb_audio::Mixer;
 use std::{fs, path::PathBuf};
+use crate::cli::{Action, Cli};
 
 fn main() -> Result<(), Error> {
     let cli = Cli::parse();
@@ -125,20 +127,4 @@ impl ToU64 for usize {
     fn to_u64(&self) -> u64 {
         *self as u64
     }
-}
-
-#[derive(Parser)]
-struct Cli {
-    #[command(subcommand)]
-    action: Action,
-}
-
-#[derive(Subcommand)]
-enum Action {
-    Render {
-        file: Option<PathBuf>,
-
-        #[arg(long, short)]
-        output: Option<PathBuf>,
-    },
 }
