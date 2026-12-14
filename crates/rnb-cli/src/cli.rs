@@ -13,6 +13,6 @@ pub enum Action {
         file: Option<PathBuf>,
 
         #[arg(long, short)]
-        output: Option<PathBuf>,
+        output_file: Option<PathBuf>,
     },
 }

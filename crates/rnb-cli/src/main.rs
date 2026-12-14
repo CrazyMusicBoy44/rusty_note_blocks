@@ -12,8 +12,8 @@ fn main() -> Result<(), Error> {
     let cli = Cli::parse();
 
     match cli.action {
-        Action::Render { file, output } => {
-            if let Some(output_pathbuf) = output {
+        Action::Render { file, output_file } => {
+            if let Some(output_pathbuf) = output_file {
                 println!("{}", output_pathbuf.display());
             }
 
