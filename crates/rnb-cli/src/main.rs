@@ -6,7 +6,7 @@ use indicatif::{ProgressBar, ProgressStyle};
 use rayon::prelude::*;
 use rnb_audio::Mixer;
 use std::{fs, path::PathBuf};
-use crate::cli::{Action, Cli};
+use crate::cli::{Action, Cli, Format};
 
 fn main() -> Result<(), Error> {
     let cli = Cli::parse();
@@ -38,6 +38,10 @@ fn main() -> Result<(), Error> {
                 }
                 () => Err(Error::msg("Path invalid?")),
             }
+        },
+        Action::Convert { file, output_file: opt_output_file, format } => {
+            let output_file = opt_output_file.unwrap_or_else(|| file.with_extension("rnbf"));
+            convert_file_to_format(file, output_file, format.unwrap_or(Format::RNBF))
         }
     }
 }
@@ -95,6 +99,13 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
 
     println!("Successfully wrote {}", new_file.display());
 
+    Ok(())
+}
+
+fn convert_file_to_format(file: PathBuf, output_file: PathBuf, format: Format) -> Result<(), Error> {
+    println!("{}", file.display());
+    println!("{}", output_file.display());
+    println!("{format:?}");
     Ok(())
 }
 

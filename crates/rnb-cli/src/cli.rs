@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 
 #[derive(Parser)]
 pub struct Cli {
@@ -15,4 +15,19 @@ pub enum Action {
         #[arg(long, short)]
         output_file: Option<PathBuf>,
     },
+    Convert {
+        file: PathBuf,
+
+        #[arg(long, short)]
+        output_file: Option<PathBuf>,
+
+        #[arg(long, short, ignore_case = true)]
+        format: Option<Format>,
+    },
+}
+
+#[derive(ValueEnum, Clone, Copy, Debug)]
+pub enum Format {
+    NBS,
+    RNBF,
 }
