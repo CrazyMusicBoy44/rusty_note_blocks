@@ -285,12 +285,12 @@ impl NBSNote {
 
         Ok(Note {
             instrument_index,
-            volume: Volume::from_nbs(self.velocity).map_err(NbsNoteError::Volume)?,
+            volume: Volume::from_nbs(self.velocity)?,
             pitch: instrument
                 .pitch_center
                 .unwrap_or_default()
                 .offset_clamped(PitchOffset::from_nbs(self.key, self.pitch)),
-            pan: Pan::from_nbs(self.pan).map_err(NbsNoteError::Pan)?,
+            pan: Pan::from_nbs(self.pan)?,
         })
     }
 }
