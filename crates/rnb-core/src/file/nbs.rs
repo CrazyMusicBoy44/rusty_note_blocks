@@ -1,6 +1,6 @@
 use crate::{
     Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::error::{
-        IndexError, NbsInstrumentError, NbsInstrumentSectionError, NbsLayerError, NbsLayerSectionError, NbsNoteError, NbsNumberReadError, NbsStringReadError,
+        IndexError, NbsInstrumentError, NbsInstrumentSectionError, NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteError, NbsNumberReadError, NbsStringReadError,
     },
 };
 use std::num::NonZeroU16;
@@ -178,27 +178,17 @@ fn parse_notes(
 fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: u16) -> Result<Vec<LayerData>, NbsLayerSectionError> {
     let mut layer_data = Vec::new();
     for i in 0..layer_count {
-        let func = || {
+        let mut func = || -> Result<(), NbsLayerError> {
             let _layer_name = nbs_string(bytes, index).map_err(NbsLayerError::Name)?;
-            let (mute, solo) = match nbs_number::<i8>(bytes, index)? {
-                0 => (false, false),
-                1 => (true, false),
-                2 => (false, true),
-                ..0 => {
-                    return Err(LoadError {
-                        kind: LoadErrorKind::Number(NumberError::WasNegative),
-                        message: "Layer lock was negative".into(),
-                    });
-                }
-                3.. => {
-                    return Err(LoadError {
-                        kind: LoadErrorKind::Number(NumberError::OutOfBounds),
-                        message: "Layer lock was greater than 2".into(),
-                    });
-                }
-            };
-            let volume = Volume::from_nbs(nbs_number(bytes, index)?).map_err()?;
-            let pan = Pan::from_nbs(nbs_number(bytes, index)?).map_err()?;
+            let (mute, solo): (bool, bool) = match nbs_number::<i8>(bytes, index).map_err(NbsLayerLockError::Decoding)? {
+                0 => Ok((false, false)),
+                1 => Ok((true, false)),
+                2 => Ok((false, true)),
+                ..0 => Err(NbsLayerLockError::Low),
+                3.. => Err(NbsLayerLockError::High),
+            }.map_err(NbsLayerError::Lock)?;
+            let volume = Volume::from_nbs(nbs_number(bytes, index).map_err(NbsLayerError::VolumeReading)?)?;
+            let pan = Pan::from_nbs(nbs_number(bytes, index).map_err(NbsLayerError::PanReading)?)?;
             layer_data.push(LayerData {
                 volume,
                 pan,
@@ -207,7 +197,10 @@ fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: u16) -> Result<Vec
             });
             Ok(())
         };
-        func().map_err(|thing|);
+        func().map_err(|thing| NbsLayerSectionError {
+            source: thing,
+            index: i,
+        })?;
     }
     Ok(layer_data)
 }

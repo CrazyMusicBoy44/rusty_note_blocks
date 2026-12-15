@@ -39,6 +39,9 @@ pub enum NbsLoadError {
     #[error("Error while loading header")]
     Header(#[from] NbsHeaderError),
 
+    #[error("Error while loading layers")]
+    Layers(#[from] NbsLayerSectionError),
+
     #[error("Error while loading custom instruments")]
     Instruments(#[from] NbsInstrumentSectionError),
 }
@@ -97,8 +100,8 @@ pub enum NbsNoteError {
 #[derive(Debug, thiserror::Error)]
 #[error("Error while loading layer {index}")]
 pub struct NbsLayerSectionError {
-    source: NbsLayerError,
-    index: u16,
+    pub source: NbsLayerError,
+    pub index: u16,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -124,6 +127,9 @@ pub enum NbsLayerError {
 
 #[derive(Debug, thiserror::Error)]
 pub enum NbsLayerLockError {
+    #[error("Layer lock decoding errored")]
+    Decoding(#[from] NbsNumberReadError),
+
     #[error("Layer lock was too low")]
     Low,
 
