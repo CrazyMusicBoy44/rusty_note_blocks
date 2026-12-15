@@ -24,10 +24,6 @@ pub fn run() -> eframe::Result {
     eframe::run_native(
         "Rusty Note Blocks Desktop",
         NativeOptions::default(),
-        Box::new(|creation_context| {
-            Ok(Box::new(
-                DesktopApp::new(creation_context),
-            ))
-        }),
+        Box::new(|creation_context| Ok(Box::new(DesktopApp::new(creation_context)))),
     )
 }

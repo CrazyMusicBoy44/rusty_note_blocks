@@ -1,6 +1,6 @@
+use crate::Song;
 use std::io::Cursor;
 use zip::{ZipWriter, result::ZipError};
-use crate::Song;
 
 ///
 /// # Errors

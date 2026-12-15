@@ -1,4 +1,5 @@
 mod cli;
+use crate::cli::{Action, Cli, Format};
 use anyhow::{Context, Error};
 use clap::Parser;
 use hound::WavWriter;
@@ -6,7 +7,6 @@ use indicatif::{ProgressBar, ProgressStyle};
 use rayon::prelude::*;
 use rnb_audio::Mixer;
 use std::{fs, path::PathBuf};
-use crate::cli::{Action, Cli, Format};
 
 fn main() -> Result<(), Error> {
     let cli = Cli::parse();
@@ -38,18 +38,30 @@ fn main() -> Result<(), Error> {
                 }
                 () => Err(Error::msg("Path invalid?")),
             }
-        },
-        Action::Convert { file, output_file: opt_output_file, format: opt_format } => {
+        }
+        Action::Convert {
+            file,
+            output_file: opt_output_file,
+            format: opt_format,
+        } => {
             let format = opt_format.unwrap_or_else(|| {
-                opt_output_file.as_ref().map_or_else(|| if file.extension().and_then(|os_str| os_str.to_str()) == Some("rnbf") {
-                    Format::NBS
-                } else {
-                    Format::RNBF
-                }, |output_file| if output_file.extension().and_then(|os_str| os_str.to_str()) == Some("nbs") {
-                        Format::NBS
-                    } else {
-                        Format::RNBF
-                    })
+                opt_output_file.as_ref().map_or_else(
+                    || {
+                        if file.extension().and_then(|os_str| os_str.to_str()) == Some("rnbf") {
+                            Format::NBS
+                        } else {
+                            Format::RNBF
+                        }
+                    },
+                    |output_file| {
+                        if output_file.extension().and_then(|os_str| os_str.to_str()) == Some("nbs")
+                        {
+                            Format::NBS
+                        } else {
+                            Format::RNBF
+                        }
+                    },
+                )
             });
             let output_file = opt_output_file.unwrap_or_else(|| match format {
                 Format::RNBF => file.with_extension("nbs"),
@@ -116,7 +128,11 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     Ok(())
 }
 
-fn convert_file_to_format(file: PathBuf, output_file: PathBuf, format: Format) -> Result<(), Error> {
+fn convert_file_to_format(
+    file: PathBuf,
+    output_file: PathBuf,
+    format: Format,
+) -> Result<(), Error> {
     println!("{}", file.display());
     println!("{}", output_file.display());
     println!("{format:?}");
