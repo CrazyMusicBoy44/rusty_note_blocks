@@ -1,4 +1,4 @@
-use crate::{NumberError, error::{PanError, PitchError, VolumeError}};
+use crate::{InstrumentIndex, NumberError, error::{PanError, PitchError, VolumeError}};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadErrorKind {
@@ -89,6 +89,9 @@ pub enum NbsNoteError {
 
     #[error("Error while decoding volume")]
     Volume(VolumeError),
+
+    #[error("Error while looking up instrument `{0:?}` for pitch center")]
+    InstrumentLookup(InstrumentIndex),
 }
 
 #[derive(Debug, thiserror::Error)]

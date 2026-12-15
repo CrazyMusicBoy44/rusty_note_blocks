@@ -281,7 +281,7 @@ impl NBSNote {
             );
         let instrument = instruments
             .get_instrument(instrument_index)
-            .ok_or_else(|| LoadError::new(LoadErrorKind::UnexpectedEof, "no instrument???"))?;
+            .ok_or(NbsNoteError::InstrumentLookup(instrument_index))?;
 
         Ok(Note {
             instrument_index,
