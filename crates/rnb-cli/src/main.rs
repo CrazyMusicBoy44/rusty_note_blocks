@@ -39,9 +39,23 @@ fn main() -> Result<(), Error> {
                 () => Err(Error::msg("Path invalid?")),
             }
         },
-        Action::Convert { file, output_file: opt_output_file, format } => {
-            let output_file = opt_output_file.unwrap_or_else(|| file.with_extension("rnbf"));
-            convert_file_to_format(file, output_file, format.unwrap_or(Format::RNBF))
+        Action::Convert { file, output_file: opt_output_file, format: opt_format } => {
+            let format = opt_format.unwrap_or_else(|| {
+                opt_output_file.as_ref().map_or_else(|| if file.extension().and_then(|os_str| os_str.to_str()) == Some("rnbf") {
+                    Format::NBS
+                } else {
+                    Format::RNBF
+                }, |output_file| if output_file.extension().and_then(|os_str| os_str.to_str()) == Some("nbs") {
+                        Format::NBS
+                    } else {
+                        Format::RNBF
+                    })
+            });
+            let output_file = opt_output_file.unwrap_or_else(|| match format {
+                Format::RNBF => file.with_extension("nbs"),
+                Format::NBS => file.with_extension("rnbf"),
+            });
+            convert_file_to_format(file, output_file, format)
         }
     }
 }
