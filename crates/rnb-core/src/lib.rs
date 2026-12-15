@@ -3,6 +3,7 @@ mod grid;
 mod instrument;
 mod note;
 mod song;
+mod error;
 pub(crate) mod vanilla_instrument;
 
 pub use instrument::Instrument;
@@ -37,3 +38,5 @@ pub use grid::NoteGrid;
 pub use grid::TickNotes;
 
 pub use vanilla_instrument::NUM_VANILLA_INSTRUMENTS;
+
+pub use error::RnbError;
