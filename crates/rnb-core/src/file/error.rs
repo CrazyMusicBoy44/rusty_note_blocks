@@ -1,4 +1,4 @@
-use crate::NumberError;
+use crate::{NumberError, error::PitchError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadErrorKind {
@@ -51,7 +51,32 @@ pub enum NbsHeaderError {
 
 #[derive(Debug, thiserror::Error)]
 pub enum NbsInstrumentSectionError {
+    #[error("Error while reading the number of custom instruments")]
+    InstrumentCount(#[source] NbsNumberReadError),
 
+    #[error("Error while reading instrument {index}")]
+    CustomInstrumentError{
+        source: NbsInstrumentError,
+        index: u8,
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsInstrumentError {
+    #[error("Error while reading custom instrument name")]
+    Name(#[source] NbsStringReadError),
+
+    #[error("Error while reading custom instrument sound file")]
+    SoundFile(#[source] NbsStringReadError),
+
+    #[error("Error while reading custom instrument key")]
+    Key(#[source] NbsNumberReadError),
+
+    #[error("Error while reading should_press_piano_key")]
+    ShouldPressPianoKey(#[source] NbsNumberReadError),
+
+    #[error("Error while converting nbs key to rnb pitch")]
+    Pitch(#[from] PitchError),
 }
 
 #[derive(Debug, thiserror::Error)]

@@ -1,5 +1,5 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::{IndexError, NbsNumberReadError, NbsStringReadError},
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::{IndexError, NbsInstrumentError, NbsInstrumentSectionError, NbsNumberReadError, NbsStringReadError},
 };
 use std::num::NonZeroU16;
 
@@ -212,8 +212,8 @@ fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: u16) -> LoadResult
     Ok(layer_data)
 }
 
-fn parse_instruments(bytes: &[u8], index: &mut usize) -> LoadResult<Instruments> {
-    let custom_instrument_count: u8 = nbs_number(bytes, index)?;
+fn parse_instruments(bytes: &[u8], index: &mut usize) -> Result<Instruments, NbsInstrumentSectionError> {
+    let custom_instrument_count: u8 = nbs_number(bytes, index).map_err(NbsInstrumentSectionError::InstrumentCount)?;
 
     let mut custom_instruments: Vec<Instrument> =
         Vec::with_capacity(usize::from(custom_instrument_count));
