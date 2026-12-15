@@ -100,10 +100,15 @@ impl Pitch {
         Self((n as u16) << 8)
     }
 
+    pub(crate) fn from_nbs_custom_instrument(n: u8) -> Self {
+        Self::from_u8(n).offset_clamped(Self::F_SHARP_4.minus(nbs::DEFAULT_PITCH_CENTER))
+    }
+
     pub const MAX: Self = Self(u16::MAX);
     pub const MIN: Self = Self(u16::MIN);
     pub const UNPITCHED_CENTER: Self = Self::from_u8(128);
-    pub const C4: Self = Self::from_u8(128);
+    pub const C_4: Self = Self::from_u8(128);
+    pub const F_SHARP_4: Self = Self::from_u8(134);
 }
 
 impl fmt::Debug for Pitch {

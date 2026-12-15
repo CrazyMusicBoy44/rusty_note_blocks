@@ -1,8 +1,5 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult,
-    Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata,
-    Tempo, Volume,
-    file::error::{
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::error::{
         IndexError, NbsInstrumentError, NbsInstrumentSectionError, NbsNumberReadError,
         NbsStringReadError,
     },
@@ -229,7 +226,7 @@ fn parse_instruments(
         Vec::with_capacity(usize::from(custom_instrument_count));
 
     for i in 0..custom_instrument_count {
-        let func = || {
+        let mut func = || {
             let custom_instrument_name =
                 nbs_string(bytes, index).map_err(NbsInstrumentError::Name)?;
             let _custom_instrument_sound_file =
@@ -241,14 +238,7 @@ fn parse_instruments(
 
             let custom_instrument = Instrument {
                 name: custom_instrument_name,
-                pitch_center: Some(Pitch::from(u8::try_from(custom_instrument_key).map_err(
-                    |_| {
-                        LoadError::new(
-                            LoadErrorKind::Number(NumberError::WasNegative),
-                            "Custom Instrument key was negative",
-                        )
-                    },
-                )?)),
+                pitch_center: Some(Pitch::from_nbs_custom_instrument(u8::try_from(custom_instrument_key).map_err(|_| PitchError::Low)?)),
                 raw_image: RawImage::default(),
                 raw_sound: RawSound::default(),
             };
