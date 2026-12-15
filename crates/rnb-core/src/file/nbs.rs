@@ -218,26 +218,33 @@ fn parse_instruments(bytes: &[u8], index: &mut usize) -> Result<Instruments, Nbs
     let mut custom_instruments: Vec<Instrument> =
         Vec::with_capacity(usize::from(custom_instrument_count));
 
-    for _ in 0..custom_instrument_count {
-        let custom_instrument_name = nbs_string(bytes, index)?;
-        let _custom_instrument_sound_file = nbs_string(bytes, index)?;
-        let custom_instrument_key: i8 = nbs_number(bytes, index)?;
-        let _custom_instrument_should_press_piano_key: i8 = nbs_number(bytes, index)?;
+    for i in 0..custom_instrument_count {
+        let func = || {
+            let custom_instrument_name = nbs_string(bytes, index).map_err(NbsInstrumentError::Name)?;
+            let _custom_instrument_sound_file = nbs_string(bytes, index).map_err(NbsInstrumentError::SoundFile)?;
+            let custom_instrument_key: i8 = nbs_number(bytes, index).map_err(NbsInstrumentError::Key)?;
+            let _custom_instrument_should_press_piano_key: i8 = nbs_number(bytes, index).map_err(NbsInstrumentError::ShouldPressPianoKey)?;
 
-        let custom_instrument = Instrument {
-            name: custom_instrument_name,
-            pitch_center: Some(Pitch::from(u8::try_from(custom_instrument_key).map_err(
-                |_| {
-                    LoadError::new(
-                        LoadErrorKind::Number(NumberError::WasNegative),
-                        "Custom Instrument key was negative",
-                    )
-                },
-            )?)),
-            raw_image: RawImage::default(),
-            raw_sound: RawSound::default(),
+            let custom_instrument = Instrument {
+                name: custom_instrument_name,
+                pitch_center: Some(Pitch::from(u8::try_from(custom_instrument_key).map_err(
+                    |_| {
+                        LoadError::new(
+                            LoadErrorKind::Number(NumberError::WasNegative),
+                            "Custom Instrument key was negative",
+                        )
+                    },
+                )?)),
+                raw_image: RawImage::default(),
+                raw_sound: RawSound::default(),
+            };
+            custom_instruments.push(custom_instrument);
+            Ok(())
         };
-        custom_instruments.push(custom_instrument);
+        func().map_err(|err| NbsInstrumentSectionError::CustomInstrumentError {
+            source: err,
+            index: i,
+        })?;
     }
 
     Ok(Instruments::from_custom_instruments(custom_instruments))
