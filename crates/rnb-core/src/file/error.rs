@@ -81,8 +81,13 @@ pub enum NbsInstrumentError {
 
 #[derive(Debug, thiserror::Error)]
 pub enum NbsNoteError {
+    #[error("Error while decoding pitch")]
     Pitch(PitchError),
+
+    #[error("Error while decoding pan")]
     Pan(PanError),
+
+    #[error("Error while decoding volume")]
     Volume(VolumeError),
 }
 
