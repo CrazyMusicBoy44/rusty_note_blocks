@@ -346,6 +346,7 @@ fn nbs_string(bytes: &[u8], starting_index: &mut usize) -> LoadResult<String> {
 
 trait FromLittleEndianBytes: Sized {
     const SIZE: usize = std::mem::size_of::<Self>();
+    const NAME: &'static str;
     fn from_little_endian_slice(slice: &[u8]) -> LoadResult<Self>;
 }
 
@@ -353,6 +354,8 @@ macro_rules! impl_from_little_endian_bytes {
     ($($t:ty),*) => {
         $(
             impl FromLittleEndianBytes for $t {
+                const NAME: &'static str = stringify!($t);
+
                 fn from_little_endian_slice(slice: &[u8]) -> LoadResult<Self> {
                     let array: [u8; Self::SIZE] = slice
                         .try_into()
