@@ -4,7 +4,7 @@ use std::{
     num::NonZeroU16,
 };
 
-use crate::{error::PitchError, nbs};
+use crate::{error::{PitchError, VolumeError}, nbs};
 
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct Note {
@@ -185,18 +185,18 @@ impl Volume {
     /// Returns a [`U0F16`] that represents the velocity given in the format that nbs uses
     ///
     /// # Errors
-    /// Returns [`NumberError::WasNegative`]
-    pub fn from_nbs(velocity: i8) -> Result<Self, NumberError> {
-        let unsigned_velocity: u8 = velocity.try_into().map_err(|_| NumberError::WasNegative)?;
+    /// Returns errors if its too high or low
+    pub fn from_nbs(velocity: i8) -> Result<Self, VolumeError> {
+        let unsigned_velocity: u8 = u8::try_from(velocity).map_err(|_| VolumeError::Low)?;
 
         if unsigned_velocity > 100 {
-            return Err(NumberError::OutOfBounds);
+            return Err(VolumeError::High);
         }
 
         let scaled = (u32::from(unsigned_velocity).saturating_mul(u16::MAX.into())) / 100;
 
         Ok(Self(
-            scaled.try_into().map_err(|_| NumberError::OutOfBounds)?,
+            scaled.try_into().map_err(|_| VolumeError::High)?,
         ))
     }
 
