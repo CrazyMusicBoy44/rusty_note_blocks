@@ -1,5 +1,8 @@
 mod error;
-pub use error::{LoadError, LoadErrorKind, LoadResult};
+pub use error::LoadResult;
+pub use error::LoadError;
+pub use error::LoadErrorKind;
+pub use error::NbsLoadError;
 
 mod format;
 pub use format::ConversionFormat;
