@@ -60,6 +60,9 @@ pub enum NbsStringReadError {
     #[error("NBS String had negative length ({0})")]
     NegativeLength(i32),
 
+    #[error("The length prefix to the string was unreadable")]
+    LengthNumber(#[source] NbsNumberReadError),
+
     #[error("Unexpected End of File while reading NBS String")]
     UnexpectedEof,
 }
