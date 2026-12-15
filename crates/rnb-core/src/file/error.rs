@@ -33,3 +33,24 @@ impl std::fmt::Display for LoadError {
 impl std::error::Error for LoadError {}
 
 pub type LoadResult<T> = Result<T, LoadError>;
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsLoadError {
+    #[error("Error while loading header")]
+    Header(#[from] NbsHeaderError),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsHeaderError {
+    #[error("Error while reading Name")]
+    Name(#[source] NbsStringReadError),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsStringReadError {
+    #[error("NBS String had negative length ({0})")]
+    NegativeLength(i32),
+
+    #[error("Unexpected End of File while reading NBS String")]
+    UnexpectedEof,
+}
