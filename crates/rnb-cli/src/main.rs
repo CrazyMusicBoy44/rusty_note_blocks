@@ -45,31 +45,31 @@ fn main() -> Result<(), Error> {
             format: opt_format,
         } => {
             let input_format = if file.extension().and_then(|os_str| os_str.to_str()) == Some("rnbf") {
-                Format::NBS
+                Format::Nbs
             } else {
-                Format::RNBF
+                Format::Rnbf
             };
             let output_format = opt_format.unwrap_or_else(|| {
                 opt_output_file.as_ref().map_or_else(
                     || {
                         match input_format {
-                            Format::NBS => Format::RNBF,
-                            Format::RNBF => Format::NBS,
+                            Format::Nbs => Format::Rnbf,
+                            Format::Rnbf => Format::Nbs,
                         }
                     },
                     |output_file| {
                         if output_file.extension().and_then(|os_str| os_str.to_str()) == Some("nbs")
                         {
-                            Format::NBS
+                            Format::Nbs
                         } else {
-                            Format::RNBF
+                            Format::Rnbf
                         }
                     },
                 )
             });
             let output_file = opt_output_file.unwrap_or_else(|| match output_format {
-                Format::RNBF => file.with_extension("rnbf"),
-                Format::NBS => file.with_extension("nbs"),
+                Format::Rnbf => file.with_extension("rnbf"),
+                Format::Nbs => file.with_extension("nbs"),
             });
             convert_file_to_format(file, output_file, input_format, output_format)
         }

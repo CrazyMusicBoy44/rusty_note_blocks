@@ -28,6 +28,6 @@ pub enum Action {
 
 #[derive(ValueEnum, Clone, Copy, Debug)]
 pub enum Format {
-    NBS,
-    RNBF,
+    Nbs,
+    Rnbf,
 }
