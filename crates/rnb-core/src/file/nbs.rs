@@ -1,5 +1,5 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::NbsNumberReadError,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::{NbsNumberReadError, NbsStringReadError},
 };
 use std::num::NonZeroU16;
 
@@ -303,26 +303,14 @@ fn nbs_number<T: FromLittleEndianBytes>(bytes: &[u8], index: &mut usize) -> Resu
     Ok(val)
 }
 
-fn nbs_string(bytes: &[u8], starting_index: &mut usize) -> LoadResult<String> {
-    let len: i32 = nbs_number(bytes, starting_index)?;
+fn nbs_string(bytes: &[u8], starting_index: &mut usize) -> Result<String, NbsStringReadError> {
+    let len: i32 = nbs_number(bytes, starting_index).map_err(NbsStringReadError::LengthNumber)?;
 
-    let len = usize::try_from(len).map_err(|_| {
-        LoadError::new(LoadErrorKind::InvalidData, "NBS String length was negative")
-    })?;
+    let len = usize::try_from(len).map_err(|_| NbsStringReadError::NegativeLength(len))?;
 
-    let end = starting_index.checked_add(len).ok_or_else(|| {
-        LoadError::new(
-            LoadErrorKind::UnexpectedEof,
-            "Index would overflow if we read that high",
-        )
-    })?;
+    let end = starting_index.checked_add(len).ok_or(NbsStringReadError::UnexpectedEof)?;
 
-    let slice = bytes.get(*starting_index..end).ok_or_else(|| {
-        LoadError::new(
-            LoadErrorKind::UnexpectedEof,
-            "Unexpected end of file while reading NBS string",
-        )
-    })?;
+    let slice = bytes.get(*starting_index..end).ok_or(NbsStringReadError::UnexpectedEof)?;
 
     *starting_index = end;
 
