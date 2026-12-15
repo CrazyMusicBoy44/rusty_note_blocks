@@ -102,6 +102,7 @@ impl Pitch {
 
     pub const MAX: Self = Self(u16::MAX);
     pub const MIN: Self = Self(u16::MIN);
+    pub const UNPITCHED_CENTER: Self = Self::from_u8(128);
     pub const C4: Self = Self::from_u8(128);
 }
 
@@ -113,7 +114,7 @@ impl fmt::Debug for Pitch {
 
 impl Default for Pitch {
     fn default() -> Self {
-        Self::C4
+        Self::UNPITCHED_CENTER
     }
 }
 
