@@ -4,7 +4,7 @@ use std::{
     num::NonZeroU16,
 };
 
-use crate::nbs;
+use crate::{error::PitchError, nbs};
 
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct Note {
@@ -125,17 +125,17 @@ impl From<u8> for Pitch {
 }
 
 impl TryFrom<f32> for Pitch {
-    type Error = NumberError;
+    type Error = PitchError;
 
     fn try_from(value: f32) -> Result<Self, Self::Error> {
         if value.is_nan() {
-            return Err(NumberError::NotANumber);
+            return Err(PitchError::Nan);
         }
         if value.is_sign_negative() {
-            return Err(NumberError::WasNegative);
+            return Err(PitchError::Low);
         }
         if value > Self::MAX.to_f32() {
-            return Err(NumberError::OutOfBounds);
+            return Err(PitchError::High);
         }
         let scaled = (value * 256.0).round();
         #[allow(
