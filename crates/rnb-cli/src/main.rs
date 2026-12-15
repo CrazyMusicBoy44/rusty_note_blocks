@@ -62,7 +62,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     let new_file = file.with_extension("wav");
 
     let mut writer =
-        WavWriter::create(new_file.clone(), WAV_SPEC).with_context(|| "Couldn't write file")?;
+        WavWriter::create(&new_file, WAV_SPEC).with_context(|| "Couldn't write file")?;
 
     let chunks: Vec<Vec<f32>> = (0..=(mixer.length_in_samples() / BUFFER_LENGTH))
         .into_par_iter()
