@@ -51,8 +51,8 @@ pub enum NbsNumberReadError {
     #[error("Recieved invalid data while parsing bytes into {0}")]
     InvalidData(&'static str),
 
-    #[error("Unexpected End of File ({0}) while reading NBS Number")]
-    UnexpectedEof(usize),
+    #[error("Index error while reading NBS Number")]
+    Index(#[from] IndexError),
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -63,6 +63,15 @@ pub enum NbsStringReadError {
     #[error("The length prefix to the string was unreadable")]
     LengthNumber(#[source] NbsNumberReadError),
 
-    #[error("Unexpected End of File ({0}) while reading NBS String")]
-    UnexpectedEof(usize),
+    #[error("Index error while reading NBS String")]
+    Index(#[from] IndexError),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum IndexError {
+    #[error("Trying to read that content would overflow usize")]
+    Overflow,
+
+    #[error("File is not long enough to read bytes at that index")]
+    PastEndOfFile(usize),
 }
