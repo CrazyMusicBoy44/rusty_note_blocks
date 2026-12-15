@@ -1,7 +1,5 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult,
-    Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata,
-    Tempo, Volume,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::NbsNumberError,
 };
 use std::num::NonZeroU16;
 
@@ -293,23 +291,10 @@ impl NBSNote {
     }
 }
 
-fn nbs_number<T: FromLittleEndianBytes>(bytes: &[u8], index: &mut usize) -> LoadResult<T> {
-    let end = index.checked_add(T::SIZE).ok_or_else(|| {
-        LoadError::new(
-            LoadErrorKind::UnexpectedEof,
-            "Index would overflow if we read that high",
-        )
-    })?;
+fn nbs_number<T: FromLittleEndianBytes>(bytes: &[u8], index: &mut usize) -> Result<T, NbsNumberError> {
+    let end = index.checked_add(T::SIZE).ok_or(NbsNumberError::UnexpectedEof)?;
 
-    let slice = bytes.get(*index..end).ok_or_else(|| {
-        LoadError::new(
-            LoadErrorKind::UnexpectedEof,
-            format!(
-                "Unexpected end of file while parsing nbs number {}",
-                std::any::type_name::<T>()
-            ),
-        )
-    })?;
+    let slice = bytes.get(*index..end).ok_or(NbsNumberError::UnexpectedEof)?;
 
     let val = T::from_little_endian_slice(slice)?;
 
@@ -347,7 +332,7 @@ fn nbs_string(bytes: &[u8], starting_index: &mut usize) -> LoadResult<String> {
 trait FromLittleEndianBytes: Sized {
     const SIZE: usize = std::mem::size_of::<Self>();
     const NAME: &'static str;
-    fn from_little_endian_slice(slice: &[u8]) -> LoadResult<Self>;
+    fn from_little_endian_slice(slice: &[u8]) -> Result<Self, NbsNumberError>;
 }
 
 macro_rules! impl_from_little_endian_bytes {
@@ -356,10 +341,10 @@ macro_rules! impl_from_little_endian_bytes {
             impl FromLittleEndianBytes for $t {
                 const NAME: &'static str = stringify!($t);
 
-                fn from_little_endian_slice(slice: &[u8]) -> LoadResult<Self> {
+                fn from_little_endian_slice(slice: &[u8]) -> Result<Self, NbsNumberError> {
                     let array: [u8; Self::SIZE] = slice
                         .try_into()
-                        .map_err(|_| LoadError::new(LoadErrorKind::InvalidData, "Failed to parse bytes"))?;
+                        .map_err(|_| NbsNumberError::InvalidData(Self::NAME))?;
                     Ok(<$t>::from_le_bytes(array))
                 }
             }
