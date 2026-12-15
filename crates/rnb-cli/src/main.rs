@@ -41,7 +41,8 @@ fn main() -> Result<(), Error> {
             format: opt_format,
         } => {
             let format = opt_format.unwrap_or(Format::Rnbf);
-            let output_file = opt_output_file.unwrap_or_else(|| file.with_extension(format_extensions(format)));
+            let output_file =
+                opt_output_file.unwrap_or_else(|| file.with_extension(format_extensions(format)));
             convert_file_to_format(file, output_file, format)
         }
     }
@@ -112,7 +113,7 @@ fn convert_file_to_format(
     println!("{}", output_file.display());
     println!("{output_format:?}");
     let bytes = fs::read(file).context("Reading file failed")?;
-    // let song = match format 
+    // let song = match format
     Ok(())
 }
 
