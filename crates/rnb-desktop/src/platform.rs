@@ -3,7 +3,7 @@ use rnb_audio::Mixer;
 use rnb_gui::Platform;
 use std::path::PathBuf;
 
-pub struct DesktopPlatform {}
+pub struct DesktopPlatform;
 
 impl Platform for DesktopPlatform {
     type AudioSession = DesktopAudio;
