@@ -106,13 +106,29 @@ pub enum NbsLayerError {
     #[error("Error while reading layer name")]
     Name(#[from] NbsStringReadError),
 
+    #[error("Error while reading layer lock")]
+    Lock(#[from] NbsLayerLockError),
+
+    #[error("Error while reading layer volume")]
     VolumeReading(#[source] NbsNumberReadError),
 
+    #[error("Error while decoding layer volume")]
     Volume(#[from] VolumeError),
 
+    #[error("Error while reading layer pan")]
     PanReading(#[source] NbsNumberReadError),
 
+    #[error("Error while decoding layer pan")]
     Pan(#[from] PanError),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsLayerLockError {
+    #[error("Layer lock was too low")]
+    Low,
+
+    #[error("Layer lock was too high")]
+    High,
 }
 
 #[derive(Debug, thiserror::Error)]
