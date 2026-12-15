@@ -47,6 +47,15 @@ pub enum NbsHeaderError {
 }
 
 #[derive(Debug, thiserror::Error)]
+pub enum NbsNumberError {
+    #[error("Recieved invalid data while parsing bytes into {0}")]
+    InvalidData(&'static str),
+
+    #[error("Unexpected End of File while reading NBS Number")]
+    UnexpectedEof,
+}
+
+#[derive(Debug, thiserror::Error)]
 pub enum NbsStringReadError {
     #[error("NBS String had negative length ({0})")]
     NegativeLength(i32),
