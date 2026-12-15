@@ -1,9 +1,9 @@
+mod error;
 mod file;
 mod grid;
 mod instrument;
 mod note;
 mod song;
-mod error;
 pub(crate) mod vanilla_instrument;
 
 pub use instrument::Instrument;

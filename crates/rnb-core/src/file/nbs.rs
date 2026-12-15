@@ -1,5 +1,11 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::{IndexError, NbsInstrumentError, NbsInstrumentSectionError, NbsNumberReadError, NbsStringReadError},
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult,
+    Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata,
+    Tempo, Volume,
+    file::error::{
+        IndexError, NbsInstrumentError, NbsInstrumentSectionError, NbsNumberReadError,
+        NbsStringReadError,
+    },
 };
 use std::num::NonZeroU16;
 
@@ -212,18 +218,26 @@ fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: u16) -> LoadResult
     Ok(layer_data)
 }
 
-fn parse_instruments(bytes: &[u8], index: &mut usize) -> Result<Instruments, NbsInstrumentSectionError> {
-    let custom_instrument_count: u8 = nbs_number(bytes, index).map_err(NbsInstrumentSectionError::InstrumentCount)?;
+fn parse_instruments(
+    bytes: &[u8],
+    index: &mut usize,
+) -> Result<Instruments, NbsInstrumentSectionError> {
+    let custom_instrument_count: u8 =
+        nbs_number(bytes, index).map_err(NbsInstrumentSectionError::InstrumentCount)?;
 
     let mut custom_instruments: Vec<Instrument> =
         Vec::with_capacity(usize::from(custom_instrument_count));
 
     for i in 0..custom_instrument_count {
         let func = || {
-            let custom_instrument_name = nbs_string(bytes, index).map_err(NbsInstrumentError::Name)?;
-            let _custom_instrument_sound_file = nbs_string(bytes, index).map_err(NbsInstrumentError::SoundFile)?;
-            let custom_instrument_key: i8 = nbs_number(bytes, index).map_err(NbsInstrumentError::Key)?;
-            let _custom_instrument_should_press_piano_key: i8 = nbs_number(bytes, index).map_err(NbsInstrumentError::ShouldPressPianoKey)?;
+            let custom_instrument_name =
+                nbs_string(bytes, index).map_err(NbsInstrumentError::Name)?;
+            let _custom_instrument_sound_file =
+                nbs_string(bytes, index).map_err(NbsInstrumentError::SoundFile)?;
+            let custom_instrument_key: i8 =
+                nbs_number(bytes, index).map_err(NbsInstrumentError::Key)?;
+            let _custom_instrument_should_press_piano_key: i8 =
+                nbs_number(bytes, index).map_err(NbsInstrumentError::ShouldPressPianoKey)?;
 
             let custom_instrument = Instrument {
                 name: custom_instrument_name,
@@ -298,10 +312,15 @@ impl NBSNote {
     }
 }
 
-fn nbs_number<T: FromLittleEndianBytes>(bytes: &[u8], index: &mut usize) -> Result<T, NbsNumberReadError> {
+fn nbs_number<T: FromLittleEndianBytes>(
+    bytes: &[u8],
+    index: &mut usize,
+) -> Result<T, NbsNumberReadError> {
     let end = index.checked_add(T::SIZE).ok_or(IndexError::Overflow)?;
 
-    let slice = bytes.get(*index..end).ok_or(IndexError::PastEndOfFile(end))?;
+    let slice = bytes
+        .get(*index..end)
+        .ok_or(IndexError::PastEndOfFile(end))?;
 
     let val = T::from_little_endian_slice(slice)?;
 
@@ -315,9 +334,13 @@ fn nbs_string(bytes: &[u8], starting_index: &mut usize) -> Result<String, NbsStr
 
     let len = usize::try_from(len).map_err(|_| NbsStringReadError::NegativeLength(len))?;
 
-    let end = starting_index.checked_add(len).ok_or(IndexError::Overflow)?;
+    let end = starting_index
+        .checked_add(len)
+        .ok_or(IndexError::Overflow)?;
 
-    let slice = bytes.get(*starting_index..end).ok_or(IndexError::PastEndOfFile(end))?;
+    let slice = bytes
+        .get(*starting_index..end)
+        .ok_or(IndexError::PastEndOfFile(end))?;
 
     *starting_index = end;
 

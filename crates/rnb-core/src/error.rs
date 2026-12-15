@@ -1,6 +1,4 @@
-pub enum RnbError {
-
-}
+pub enum RnbError {}
 
 #[derive(Debug, thiserror::Error)]
 pub enum PitchError {

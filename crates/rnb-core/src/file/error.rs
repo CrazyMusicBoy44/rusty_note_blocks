@@ -40,7 +40,7 @@ pub enum NbsLoadError {
     Header(#[from] NbsHeaderError),
 
     #[error("Error while loading custom instruments")]
-    Instruments(#[from] NbsInstrumentSectionError)
+    Instruments(#[from] NbsInstrumentSectionError),
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -55,10 +55,10 @@ pub enum NbsInstrumentSectionError {
     InstrumentCount(#[source] NbsNumberReadError),
 
     #[error("Error while reading instrument {index}")]
-    CustomInstrumentError{
+    CustomInstrumentError {
         source: NbsInstrumentError,
         index: u8,
-    }
+    },
 }
 
 #[derive(Debug, thiserror::Error)]
