@@ -1,43 +1,39 @@
 mod cli;
 use crate::cli::{Action, Cli, Format, format_extensions};
-use anyhow::{Context, Error};
+use anyhow::{Context, Error, bail};
 use clap::Parser;
 use hound::WavWriter;
 use indicatif::{ProgressBar, ProgressStyle};
 use rayon::prelude::*;
 use rnb_audio::Mixer;
-use std::{fs, path::PathBuf};
+use std::{ffi::OsStr, fs, path::PathBuf};
 
 fn main() -> Result<(), Error> {
     let cli = Cli::parse();
 
     match cli.action {
         Action::Render { file, output_file } => {
-            if let Some(output_pathbuf) = output_file {
-                println!("{}", output_pathbuf.display());
+            if let Some(p) = output_file {
+                println!("{}", p.display());
+            }
+            let path = file.unwrap_or_else(|| PathBuf::from("."));
+            if path.is_file() {
+                return render_file(&path);
+            }
+            if !path.is_dir() {
+                bail!("{} is neither a file nor a directory", path.display());
             }
 
-            let path = file.unwrap_or_else(|| PathBuf::from("."));
-            match () {
-                () if path.is_file() => render_file(&path),
-                () if path.is_dir() => {
-                    for sub_entry in
-                        fs::read_dir(path).with_context(|| "directory could not be read")?
-                    {
-                        let sub_path_maybe = sub_entry.map(|entry| entry.path());
-                        if let Ok(sub_path) = sub_path_maybe
-                            && sub_path.is_file()
-                            && sub_path
-                                .extension()
-                                .is_some_and(|ext| ext.to_str() == Some("nbs"))
-                        {
-                            render_file(&sub_path)?;
-                        }
-                    }
-                    Ok(())
+            for entry in fs::read_dir(&path)
+                .with_context(|| format!("couldn't read directory {}", path.display()))?
+            {
+                let entry = entry.with_context(|| "couldn't read directory entry")?;
+                let sub_path = entry.path();
+                if sub_path.is_file() && sub_path.extension() == Some(OsStr::new("nbs")) {
+                    render_file(&sub_path)?;
                 }
-                () => Err(Error::msg("Path invalid?")),
             }
+            Ok(())
         }
         Action::Convert {
             file,
