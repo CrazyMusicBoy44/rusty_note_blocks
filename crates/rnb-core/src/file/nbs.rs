@@ -1,5 +1,5 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::{NbsNumberReadError, NbsStringReadError},
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::{IndexError, NbsNumberReadError, NbsStringReadError},
 };
 use std::num::NonZeroU16;
 
@@ -292,9 +292,9 @@ impl NBSNote {
 }
 
 fn nbs_number<T: FromLittleEndianBytes>(bytes: &[u8], index: &mut usize) -> Result<T, NbsNumberReadError> {
-    let end = index.checked_add(T::SIZE).ok_or(NbsNumberReadError::UnexpectedEof(usize::MAX))?;
+    let end = index.checked_add(T::SIZE).ok_or(IndexError::Overflow)?;
 
-    let slice = bytes.get(*index..end).ok_or(NbsNumberReadError::UnexpectedEof(end))?;
+    let slice = bytes.get(*index..end).ok_or(IndexError::PastEndOfFile(end))?;
 
     let val = T::from_little_endian_slice(slice)?;
 
@@ -308,9 +308,9 @@ fn nbs_string(bytes: &[u8], starting_index: &mut usize) -> Result<String, NbsStr
 
     let len = usize::try_from(len).map_err(|_| NbsStringReadError::NegativeLength(len))?;
 
-    let end = starting_index.checked_add(len).ok_or(NbsStringReadError::UnexpectedEof(usize::MAX))?;
+    let end = starting_index.checked_add(len).ok_or(IndexError::Overflow)?;
 
-    let slice = bytes.get(*starting_index..end).ok_or(NbsStringReadError::UnexpectedEof(end))?;
+    let slice = bytes.get(*starting_index..end).ok_or(IndexError::PastEndOfFile(end))?;
 
     *starting_index = end;
 
