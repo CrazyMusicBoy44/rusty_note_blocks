@@ -38,12 +38,20 @@ pub type LoadResult<T> = Result<T, LoadError>;
 pub enum NbsLoadError {
     #[error("Error while loading header")]
     Header(#[from] NbsHeaderError),
+
+    #[error("Error while loading custom instruments")]
+    Instruments(#[from] NbsInstrumentSectionError)
 }
 
 #[derive(Debug, thiserror::Error)]
 pub enum NbsHeaderError {
     #[error("Error while reading Name")]
     Name(#[source] NbsStringReadError),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsInstrumentSectionError {
+
 }
 
 #[derive(Debug, thiserror::Error)]
