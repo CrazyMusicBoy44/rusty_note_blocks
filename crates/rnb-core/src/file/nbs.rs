@@ -1,6 +1,6 @@
 use crate::{
     Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::error::{
-        IndexError, NbsInstrumentError, NbsInstrumentSectionError, NbsNoteError, NbsNumberReadError, NbsStringReadError,
+        IndexError, NbsInstrumentError, NbsInstrumentSectionError, NbsLayerError, NbsLayerSectionError, NbsNoteError, NbsNumberReadError, NbsStringReadError,
     },
 };
 use std::num::NonZeroU16;
@@ -175,41 +175,39 @@ fn parse_notes(
     Ok(notes)
 }
 
-fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: u16) -> LoadResult<Vec<LayerData>> {
+fn parse_layers(bytes: &[u8], index: &mut usize, layer_count: u16) -> Result<Vec<LayerData>, NbsLayerSectionError> {
     let mut layer_data = Vec::new();
-    for _ in 0..layer_count {
-        let _layer_name = nbs_string(bytes, index)?;
-        let (mute, solo) = match nbs_number::<i8>(bytes, index)? {
-            0 => (false, false),
-            1 => (true, false),
-            2 => (false, true),
-            ..0 => {
-                return Err(LoadError {
-                    kind: LoadErrorKind::Number(NumberError::WasNegative),
-                    message: "Layer lock was negative".into(),
-                });
-            }
-            3.. => {
-                return Err(LoadError {
-                    kind: LoadErrorKind::Number(NumberError::OutOfBounds),
-                    message: "Layer lock was greater than 2".into(),
-                });
-            }
+    for i in 0..layer_count {
+        let func = || {
+            let _layer_name = nbs_string(bytes, index).map_err(NbsLayerError::Name)?;
+            let (mute, solo) = match nbs_number::<i8>(bytes, index)? {
+                0 => (false, false),
+                1 => (true, false),
+                2 => (false, true),
+                ..0 => {
+                    return Err(LoadError {
+                        kind: LoadErrorKind::Number(NumberError::WasNegative),
+                        message: "Layer lock was negative".into(),
+                    });
+                }
+                3.. => {
+                    return Err(LoadError {
+                        kind: LoadErrorKind::Number(NumberError::OutOfBounds),
+                        message: "Layer lock was greater than 2".into(),
+                    });
+                }
+            };
+            let volume = Volume::from_nbs(nbs_number(bytes, index)?).map_err()?;
+            let pan = Pan::from_nbs(nbs_number(bytes, index)?).map_err()?;
+            layer_data.push(LayerData {
+                volume,
+                pan,
+                mute,
+                solo,
+            });
+            Ok(())
         };
-        let volume = Volume::from_nbs(nbs_number(bytes, index)?).map_err(|err| LoadError {
-            kind: LoadErrorKind::Number(err),
-            message: "Layer volume was bad".into(),
-        })?;
-        let pan = Pan::from_nbs(nbs_number(bytes, index)?).map_err(|err| LoadError {
-            kind: LoadErrorKind::Number(err),
-            message: "Layer pan was bad".into(),
-        })?;
-        layer_data.push(LayerData {
-            volume,
-            pan,
-            mute,
-            solo,
-        });
+        func().map_err(|thing|);
     }
     Ok(layer_data)
 }

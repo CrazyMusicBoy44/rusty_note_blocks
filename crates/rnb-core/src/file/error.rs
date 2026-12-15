@@ -95,6 +95,27 @@ pub enum NbsNoteError {
 }
 
 #[derive(Debug, thiserror::Error)]
+#[error("Error while loading layer {index}")]
+pub struct NbsLayerSectionError {
+    source: NbsLayerError,
+    index: u16,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsLayerError {
+    #[error("Error while reading layer name")]
+    Name(#[from] NbsStringReadError),
+
+    VolumeReading(#[source] NbsNumberReadError),
+
+    Volume(#[from] VolumeError),
+
+    PanReading(#[source] NbsNumberReadError),
+
+    Pan(#[from] PanError),
+}
+
+#[derive(Debug, thiserror::Error)]
 pub enum NbsNumberReadError {
     #[error("Recieved invalid data while parsing bytes into {0}")]
     InvalidData(&'static str),
