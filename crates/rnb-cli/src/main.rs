@@ -1,5 +1,5 @@
 mod cli;
-use crate::cli::{Action, Cli, Format};
+use crate::cli::{Action, Cli, Format, format_extensions};
 use anyhow::{Context, Error};
 use clap::Parser;
 use hound::WavWriter;
@@ -44,34 +44,9 @@ fn main() -> Result<(), Error> {
             output_file: opt_output_file,
             format: opt_format,
         } => {
-            let input_format = if file.extension().and_then(|os_str| os_str.to_str()) == Some("rnbf") {
-                Format::Nbs
-            } else {
-                Format::Rnbf
-            };
-            let output_format = opt_format.unwrap_or_else(|| {
-                opt_output_file.as_ref().map_or_else(
-                    || {
-                        match input_format {
-                            Format::Nbs => Format::Rnbf,
-                            Format::Rnbf => Format::Nbs,
-                        }
-                    },
-                    |output_file| {
-                        if output_file.extension().and_then(|os_str| os_str.to_str()) == Some("nbs")
-                        {
-                            Format::Nbs
-                        } else {
-                            Format::Rnbf
-                        }
-                    },
-                )
-            });
-            let output_file = opt_output_file.unwrap_or_else(|| match output_format {
-                Format::Rnbf => file.with_extension("rnbf"),
-                Format::Nbs => file.with_extension("nbs"),
-            });
-            convert_file_to_format(file, output_file, input_format, output_format)
+            let format = opt_format.unwrap_or(Format::Rnbf);
+            let output_file = opt_output_file.unwrap_or_else(|| file.with_extension(format_extensions(format)));
+            convert_file_to_format(file, output_file, format)
         }
     }
 }
@@ -135,12 +110,10 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
 fn convert_file_to_format(
     file: PathBuf,
     output_file: PathBuf,
-    input_format: Format,
     output_format: Format,
 ) -> Result<(), Error> {
     println!("{}", file.display());
     println!("{}", output_file.display());
-    println!("{input_format:?}");
     println!("{output_format:?}");
     let bytes = fs::read(file).context("Reading file failed")?;
     // let song = match format 

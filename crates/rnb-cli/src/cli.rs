@@ -31,3 +31,10 @@ pub enum Format {
     Nbs,
     Rnbf,
 }
+
+pub const fn format_extensions(format: Format) -> &'static str {
+    match format {
+        Format::Rnbf => "rnbf",
+        Format::Nbs => "nbs",
+    }
+}
