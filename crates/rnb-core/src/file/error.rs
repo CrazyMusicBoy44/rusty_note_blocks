@@ -47,7 +47,7 @@ pub enum NbsHeaderError {
 }
 
 #[derive(Debug, thiserror::Error)]
-pub enum NbsNumberError {
+pub enum NbsNumberReadError {
     #[error("Recieved invalid data while parsing bytes into {0}")]
     InvalidData(&'static str),
 

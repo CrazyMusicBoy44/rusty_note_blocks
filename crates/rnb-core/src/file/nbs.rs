@@ -1,5 +1,5 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::NbsNumberError,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, file::error::NbsNumberReadError,
 };
 use std::num::NonZeroU16;
 
@@ -291,10 +291,10 @@ impl NBSNote {
     }
 }
 
-fn nbs_number<T: FromLittleEndianBytes>(bytes: &[u8], index: &mut usize) -> Result<T, NbsNumberError> {
-    let end = index.checked_add(T::SIZE).ok_or(NbsNumberError::UnexpectedEof)?;
+fn nbs_number<T: FromLittleEndianBytes>(bytes: &[u8], index: &mut usize) -> Result<T, NbsNumberReadError> {
+    let end = index.checked_add(T::SIZE).ok_or(NbsNumberReadError::UnexpectedEof)?;
 
-    let slice = bytes.get(*index..end).ok_or(NbsNumberError::UnexpectedEof)?;
+    let slice = bytes.get(*index..end).ok_or(NbsNumberReadError::UnexpectedEof)?;
 
     let val = T::from_little_endian_slice(slice)?;
 
@@ -332,7 +332,7 @@ fn nbs_string(bytes: &[u8], starting_index: &mut usize) -> LoadResult<String> {
 trait FromLittleEndianBytes: Sized {
     const SIZE: usize = std::mem::size_of::<Self>();
     const NAME: &'static str;
-    fn from_little_endian_slice(slice: &[u8]) -> Result<Self, NbsNumberError>;
+    fn from_little_endian_slice(slice: &[u8]) -> Result<Self, NbsNumberReadError>;
 }
 
 macro_rules! impl_from_little_endian_bytes {
@@ -341,10 +341,10 @@ macro_rules! impl_from_little_endian_bytes {
             impl FromLittleEndianBytes for $t {
                 const NAME: &'static str = stringify!($t);
 
-                fn from_little_endian_slice(slice: &[u8]) -> Result<Self, NbsNumberError> {
+                fn from_little_endian_slice(slice: &[u8]) -> Result<Self, NbsNumberReadError> {
                     let array: [u8; Self::SIZE] = slice
                         .try_into()
-                        .map_err(|_| NbsNumberError::InvalidData(Self::NAME))?;
+                        .map_err(|_| NbsNumberReadError::InvalidData(Self::NAME))?;
                     Ok(<$t>::from_le_bytes(array))
                 }
             }
