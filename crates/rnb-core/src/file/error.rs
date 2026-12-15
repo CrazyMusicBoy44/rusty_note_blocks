@@ -1,4 +1,4 @@
-use crate::{NumberError, error::PitchError};
+use crate::{NumberError, error::{PanError, PitchError, VolumeError}};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadErrorKind {
@@ -77,6 +77,13 @@ pub enum NbsInstrumentError {
 
     #[error("Error while converting nbs key to rnb pitch")]
     Pitch(#[from] PitchError),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsNoteError {
+    Pitch(PitchError),
+    Pan(PanError),
+    Volume(VolumeError),
 }
 
 #[derive(Debug, thiserror::Error)]
