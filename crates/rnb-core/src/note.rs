@@ -4,7 +4,7 @@ use std::{
     num::NonZeroU16,
 };
 
-use crate::{error::{PitchError, VolumeError}, nbs};
+use crate::{error::{PanError, PitchError, VolumeError}, nbs};
 
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct Note {
@@ -266,11 +266,11 @@ impl Pan {
     /// Returns a [`Pan`] based on the number as it is stored in nbs files
     ///
     /// # Errors
-    /// Returns [`NumberError::OutOfBounds`] if the provided u8 is > 200
-    pub const fn from_nbs(pan: u8) -> Result<Self, NumberError> {
+    /// Returns [`PanError::High`] if the provided u8 is > 200
+    pub const fn from_nbs(pan: u8) -> Result<Self, PanError> {
         match pan {
             0..=200 => Ok(Self(pan.wrapping_sub(100).cast_signed())),
-            _ => Err(NumberError::OutOfBounds),
+            _ => Err(PanError::High),
         }
     }
 
