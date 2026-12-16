@@ -130,10 +130,10 @@ pub enum NbsHeaderError {
 #[derive(Debug, thiserror::Error)]
 pub enum NbsNoteSectionError {
     #[error("Error with the tick delta")]
-    TickDelta(#[source] DeltaError),
+    TickDelta(#[source] NbsDeltaError),
 
     #[error("Error with the layer delta")]
-    LayerDelta(#[source] DeltaError),
+    LayerDelta(#[source] NbsDeltaError),
 
     #[error("Error with note at tick {tick}, layer {layer}")]
     Note {
@@ -147,7 +147,7 @@ pub enum NbsNoteSectionError {
 }
 
 #[derive(Debug, thiserror::Error)]
-pub enum DeltaError {
+pub enum NbsDeltaError {
     #[error("Error while reading the delta")]
     Read(#[from] NbsNumberReadError),
 
