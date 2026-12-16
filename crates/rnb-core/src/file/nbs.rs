@@ -1,6 +1,12 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::error::{
-        IndexError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError, NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteError, NbsNumberReadError, NbsStringReadError,
+    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult,
+    Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata,
+    Tempo, Volume,
+    error::PitchError,
+    file::error::{
+        IndexError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError, NbsLayerError,
+        NbsLayerLockError, NbsLayerSectionError, NbsNoteError, NbsNumberReadError,
+        NbsStringReadError,
     },
 };
 use std::num::NonZeroU16;
@@ -39,7 +45,10 @@ pub fn load_from_bytes(bytes: &[u8]) -> LoadResult<Song> {
     })
 }
 
-fn parse_header(bytes: &[u8], index: &mut usize) -> Result<(SongMetadata, u16, u8, u16), NbsHeaderError> {
+fn parse_header(
+    bytes: &[u8],
+    index: &mut usize,
+) -> Result<(SongMetadata, u16, u8, u16), NbsHeaderError> {
     if nbs_number::<i16>(bytes, index).map_err(NbsHeaderError::InitialBytes)? != 0 {
         return Err(NbsHeaderError::DidNotBeginWithZero);
     }
@@ -48,24 +57,30 @@ fn parse_header(bytes: &[u8], index: &mut usize) -> Result<(SongMetadata, u16, u
     if !(4..=6).contains(&nbs_version) {
         return Err(NbsHeaderError::UnsupportedNbsVersion(nbs_version));
     }
-    let vanilla_instrument_count: u8 = nbs_number(bytes, index).map_err(NbsHeaderError::VanillaInstrumentCount)?;
+    let vanilla_instrument_count: u8 =
+        nbs_number(bytes, index).map_err(NbsHeaderError::VanillaInstrumentCount)?;
     let song_length: u16 = nbs_number(bytes, index).map_err(NbsHeaderError::SongLength)?;
     let layer_count: u16 = nbs_number(bytes, index).map_err(NbsHeaderError::LayerCount)?;
     let name: String = nbs_string(bytes, index).map_err(NbsHeaderError::Name)?;
     let author: String = nbs_string(bytes, index).map_err(NbsHeaderError::Author)?;
-    let original_author: String = nbs_string(bytes, index).map_err(NbsHeaderError::OriginalAuthor)?;
+    let original_author: String =
+        nbs_string(bytes, index).map_err(NbsHeaderError::OriginalAuthor)?;
     let description: String = nbs_string(bytes, index).map_err(NbsHeaderError::Description)?;
     let raw_song_tempo: u16 = nbs_number(bytes, index).map_err(NbsHeaderError::RawSongTempo)?;
     let tempo: Tempo = Tempo::from_tps(f64::from(raw_song_tempo) / 100.0);
     let _auto_saving: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::AutoSaving)?;
-    let _auto_saving_interval: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::AutoSavingInterval)?;
+    let _auto_saving_interval: i8 =
+        nbs_number(bytes, index).map_err(NbsHeaderError::AutoSavingInterval)?;
     let _time_signature: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::TimeSignature)?;
     let _minutes_spent: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::MinutesSpent)?;
     let _left_clicks: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::LeftClicks)?;
     let _right_clicks: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::RightClicks)?;
-    let _note_blocks_added: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::NoteBlocksAdded)?;
-    let _note_blocks_removed: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::NoteBlocksRemoved)?;
-    let _imported_file_name: String = nbs_string(bytes, index).map_err(NbsHeaderError::ImportedFileName)?;
+    let _note_blocks_added: i32 =
+        nbs_number(bytes, index).map_err(NbsHeaderError::NoteBlocksAdded)?;
+    let _note_blocks_removed: i32 =
+        nbs_number(bytes, index).map_err(NbsHeaderError::NoteBlocksRemoved)?;
+    let _imported_file_name: String =
+        nbs_string(bytes, index).map_err(NbsHeaderError::ImportedFileName)?;
     let _loop_enabled: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::LoopEnabled)?;
     let _max_loop_count: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::MaxLoopCount)?;
     let _loop_start_tick: i16 = nbs_number(bytes, index).map_err(NbsHeaderError::LoopStartTick)?;
