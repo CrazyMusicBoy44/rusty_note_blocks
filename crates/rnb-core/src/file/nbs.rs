@@ -45,7 +45,7 @@ pub fn load_from_bytes(bytes: &[u8]) -> LoadResult<Song> {
     })
 }
 
-fn parse_header(bytes: &[u8], index: &mut usize) -> LoadResult<(SongMetadata, u16, u8, u16)> {
+fn parse_header(bytes: &[u8], index: &mut usize) -> Result<(SongMetadata, u16, u8, u16), NbsHeaderError> {
     if nbs_number::<i16>(bytes, index)? != 0 || !(4..=6).contains(&nbs_number::<i8>(bytes, index)?)
     {
         return Err(LoadError::new(

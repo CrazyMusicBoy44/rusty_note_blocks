@@ -51,6 +51,12 @@ pub enum NbsLoadError {
 
 #[derive(Debug, thiserror::Error)]
 pub enum NbsHeaderError {
+    #[error("The file did not begin 0x0000 (if this is a classic nbs file that is unsupported)")]
+    DidNotBeginWithZero,
+
+    #[error("The nbs version `{0}` is not supported, only versions 4-6 are")]
+    UnsupportedNbsVersion(i8),
+
     #[error("Error while reading Name")]
     Name(#[source] NbsStringReadError),
 }
