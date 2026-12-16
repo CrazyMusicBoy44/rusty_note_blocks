@@ -57,18 +57,18 @@ fn parse_header(bytes: &[u8], index: &mut usize) -> Result<(SongMetadata, u16, u
     let description: String = nbs_string(bytes, index).map_err(NbsHeaderError::Description)?;
     let raw_song_tempo: u16 = nbs_number(bytes, index).map_err(NbsHeaderError::RawSongTempo)?;
     let tempo: Tempo = Tempo::from_tps(f64::from(raw_song_tempo) / 100.0);
-    let _auto_saving: i8 = nbs_number(bytes, index)?;
-    let _auto_saving_interval: i8 = nbs_number(bytes, index)?;
-    let _time_signature: i8 = nbs_number(bytes, index)?;
-    let _minutes_spent: i32 = nbs_number(bytes, index)?;
-    let _left_clicks: i32 = nbs_number(bytes, index)?;
-    let _right_clicks: i32 = nbs_number(bytes, index)?;
-    let _note_blocks_added: i32 = nbs_number(bytes, index)?;
-    let _note_blocks_removed: i32 = nbs_number(bytes, index)?;
-    let _imported_file_name: String = nbs_string(bytes, index)?;
-    let _loop_enabled: i8 = nbs_number(bytes, index)?;
-    let _max_loop_count: i8 = nbs_number(bytes, index)?;
-    let _loop_start_tick: i16 = nbs_number(bytes, index)?;
+    let _auto_saving: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::AutoSaving)?;
+    let _auto_saving_interval: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::AutoSavingInterval)?;
+    let _time_signature: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::TimeSignature)?;
+    let _minutes_spent: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::MinutesSpent)?;
+    let _left_clicks: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::LeftClicks)?;
+    let _right_clicks: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::RightClicks)?;
+    let _note_blocks_added: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::NoteBlocksAdded)?;
+    let _note_blocks_removed: i32 = nbs_number(bytes, index).map_err(NbsHeaderError::NoteBlocksRemoved)?;
+    let _imported_file_name: String = nbs_string(bytes, index).map_err(NbsHeaderError::ImportedFileName)?;
+    let _loop_enabled: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::LoopEnabled)?;
+    let _max_loop_count: i8 = nbs_number(bytes, index).map_err(NbsHeaderError::MaxLoopCount)?;
+    let _loop_start_tick: i16 = nbs_number(bytes, index).map_err(NbsHeaderError::LoopStartTick)?;
 
     let metadata = SongMetadata {
         name,

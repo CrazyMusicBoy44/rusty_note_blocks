@@ -86,6 +86,42 @@ pub enum NbsHeaderError {
 
     #[error("Error while reading Raw Song Tempo")]
     RawSongTempo(#[source] NbsNumberReadError),
+
+    #[error("Error while reading Auto Saving")]
+    AutoSaving(#[source] NbsNumberReadError),
+
+    #[error("Error while reading Auto Saving Interval")]
+    AutoSavingInterval(#[source] NbsNumberReadError),
+
+    #[error("Error while reading time signature")]
+    TimeSignature(#[source] NbsNumberReadError),
+
+    #[error("Error while reading minutes spent")]
+    MinutesSpent(#[source] NbsNumberReadError),
+
+    #[error("Error while reading left clicks")]
+    LeftClicks(#[source] NbsNumberReadError),
+
+    #[error("Error while reading right clicks")]
+    RightClicks(#[source] NbsNumberReadError),
+
+    #[error("Error while reading note blocks added")]
+    NoteBlocksAdded(#[source] NbsNumberReadError),
+
+    #[error("Error while reading note blocks removed")]
+    NoteBlocksRemoved(#[source] NbsNumberReadError),
+
+    #[error("Error while reading imported file name")]
+    ImportedFileName(#[source] NbsStringReadError),
+
+    #[error("Error while reading loop enabled")]
+    LoopEnabled(#[source] NbsNumberReadError),
+
+    #[error("Error while reading max loop count")]
+    MaxLoopCount(#[source] NbsNumberReadError),
+
+    #[error("Error while reading Loop start tick")]
+    LoopStartTick(#[source] NbsNumberReadError),
 }
 
 #[derive(Debug, thiserror::Error)]
