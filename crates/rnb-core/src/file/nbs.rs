@@ -1,6 +1,11 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, NbsLoadError, Note, NoteGrid, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::error::{
-        NbsDeltaError, IndexError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError, NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteError, NbsNoteReadError, NbsNoteSectionError, NbsNumberReadError, NbsStringReadError,
+    Instrument, InstrumentIndex, Instruments, LayerData, NbsLoadError, Note, NoteGrid, Pan, Pitch,
+    PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume,
+    error::PitchError,
+    file::error::{
+        IndexError, NbsDeltaError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError,
+        NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteError, NbsNoteReadError,
+        NbsNoteSectionError, NbsNumberReadError, NbsStringReadError,
     },
 };
 use std::num::NonZeroU16;
@@ -104,25 +109,35 @@ fn parse_notes(
     let mut tick: i32 = -1;
 
     loop {
-        match nbs_number::<i16>(bytes, index).map_err(NbsDeltaError::Read).map_err(NbsNoteSectionError::TickDelta)? {
+        match nbs_number::<i16>(bytes, index)
+            .map_err(NbsDeltaError::Read)
+            .map_err(NbsNoteSectionError::TickDelta)?
+        {
             ..0 => {
                 return Err(NbsNoteSectionError::TickDelta(NbsDeltaError::Negative));
             }
             0 => break,
             val => {
-                tick = tick.checked_add(i32::from(val)).ok_or(NbsNoteSectionError::TickDelta(NbsDeltaError::Overflow))?;
+                tick = tick
+                    .checked_add(i32::from(val))
+                    .ok_or(NbsNoteSectionError::TickDelta(NbsDeltaError::Overflow))?;
             }
         }
         let mut layer: i16 = -1;
         let mut tick_notes: Vec<(u32, NBSNote)> = Vec::with_capacity(16);
         loop {
-            match nbs_number::<i16>(bytes, index).map_err(NbsDeltaError::Read).map_err(NbsNoteSectionError::LayerDelta)? {
+            match nbs_number::<i16>(bytes, index)
+                .map_err(NbsDeltaError::Read)
+                .map_err(NbsNoteSectionError::LayerDelta)?
+            {
                 ..0 => {
                     return Err(NbsNoteSectionError::LayerDelta(NbsDeltaError::Negative));
                 }
                 0 => break,
                 val => {
-                    layer = layer.checked_add(val).ok_or(NbsNoteSectionError::LayerDelta(NbsDeltaError::Overflow))?;
+                    layer = layer
+                        .checked_add(val)
+                        .ok_or(NbsNoteSectionError::LayerDelta(NbsDeltaError::Overflow))?;
                 }
             }
             let note = NBSNote {
@@ -153,12 +168,16 @@ fn parse_notes(
                 })?,
             };
             tick_notes.push((
-                u32::try_from(layer).map_err(|_| NbsNoteSectionError::NegativeLayerOrTick(i32::from(layer), "layer"))?,
+                u32::try_from(layer).map_err(|_| {
+                    NbsNoteSectionError::NegativeLayerOrTick(i32::from(layer), "layer")
+                })?,
                 note,
             ));
         }
 
-        let safe_tick: usize = tick.try_into().map_err(|_| NbsNoteSectionError::NegativeLayerOrTick(tick, "tick"))?;
+        let safe_tick: usize = tick
+            .try_into()
+            .map_err(|_| NbsNoteSectionError::NegativeLayerOrTick(tick, "tick"))?;
 
         let value = Some(tick_notes);
         if let Some(slot) = notes.get_mut(safe_tick) {

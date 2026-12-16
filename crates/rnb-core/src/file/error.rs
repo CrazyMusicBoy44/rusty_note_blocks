@@ -142,7 +142,9 @@ pub enum NbsNoteSectionError {
         layer: i16,
     },
 
-    #[error("This should be impossible, this must be a bug then, the {1} counter ended up negative (`{0}`)")]
+    #[error(
+        "This should be impossible, this must be a bug then, the {1} counter ended up negative (`{0}`)"
+    )]
     NegativeLayerOrTick(i32, &'static str),
 }
 
