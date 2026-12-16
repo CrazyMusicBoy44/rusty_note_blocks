@@ -51,14 +51,41 @@ pub enum NbsLoadError {
 
 #[derive(Debug, thiserror::Error)]
 pub enum NbsHeaderError {
-    #[error("The file did not begin 0x0000 (if this is a classic nbs file that is unsupported)")]
+    #[error("Error while reading the initial bytes that should be zero")]
+    InitialBytes(#[source] NbsNumberReadError),
+
+    #[error("The file did not begin 0x0000 (if this is a classic nbs file, that is unsupported)")]
     DidNotBeginWithZero,
+
+    #[error("Error while reading the nbs version number")]
+    NbsVersion(#[source] NbsNumberReadError),
 
     #[error("The nbs version `{0}` is not supported, only versions 4-6 are")]
     UnsupportedNbsVersion(i8),
 
+    #[error("Error while reading Vanilla Instrument Count")]
+    VanillaInstrumentCount(#[source] NbsNumberReadError),
+
+    #[error("Error while reading Song Length")]
+    SongLength(#[source] NbsNumberReadError),
+
+    #[error("Error while reading Layer Count")]
+    LayerCount(#[source] NbsNumberReadError),
+
     #[error("Error while reading Name")]
     Name(#[source] NbsStringReadError),
+
+    #[error("Error while reading Author")]
+    Author(#[source] NbsStringReadError),
+
+    #[error("Error while reading Original Author")]
+    OriginalAuthor(#[source] NbsStringReadError),
+
+    #[error("Error while reading Description")]
+    Description(#[source] NbsStringReadError),
+
+    #[error("Error while reading Raw Song Tempo")]
+    RawSongTempo(#[source] NbsNumberReadError),
 }
 
 #[derive(Debug, thiserror::Error)]
