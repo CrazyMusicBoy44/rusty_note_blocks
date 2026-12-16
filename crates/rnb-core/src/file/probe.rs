@@ -1,4 +1,4 @@
-use crate::{Song, file::error::DecodeError, rnbf::MIMETYPE_FULL};
+use crate::{Song, file::error::DecodeError, nbs, rnbf::MIMETYPE_FULL};
 
 pub enum FileFormat {
     Rnbf,
@@ -22,6 +22,15 @@ pub fn probe_bytes(bytes: &[u8]) -> Option<FileFormat> {
     }
 }
 
+/// Probes the bytes to determine the format, then runs the appropriate decoder
+///
+/// # Errors
+/// Returns [`DecodeError::NoFormatFound`] if the prober didn't recognize the file, and propagates
+/// errors from the decoders
 pub fn decode_bytes(bytes: &[u8]) -> Result<Song, DecodeError> {
-    Err(DecodeError::NoFormatFound.into())
+    match probe_bytes(bytes).ok_or(DecodeError::NoFormatFound)? {
+        FileFormat::Rnbf => todo!(),
+        FileFormat::Nbs => Ok(nbs::load_from_bytes(bytes)?),
+        FileFormat::Midi => todo!(),
+    }
 }

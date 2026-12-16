@@ -1,10 +1,12 @@
+use crate::NbsLoadError;
+
 #[derive(Debug, thiserror::Error)]
 pub enum DecodeError {
     #[error("No format was found after probing file")]
     NoFormatFound,
 
     #[error("Error while decoding nbs file")]
-    Nbs,
+    Nbs(#[from] NbsLoadError),
 
     #[error("Error while decoding rnbf file")]
     Rnbf,
