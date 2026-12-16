@@ -1,16 +1,11 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, NbsLoadError, Note, NoteGrid, Pan, Pitch,
-    PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume,
-    error::PitchError,
-    file::error::{
-        IndexError, NbsDeltaError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError,
+    Instrument, InstrumentIndex, Instruments, LayerData, NbsLoadError, Note, NoteGrid, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::{error::IndexError, nbs::error::{
+        NbsDeltaError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError,
         NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteError, NbsNoteReadError,
         NbsNoteSectionError, NbsNumberReadError, NbsStringReadError,
-    },
+    }}, nbs::NBSNote,
 };
 use std::num::NonZeroU16;
-
-pub const DEFAULT_PITCH_CENTER: Pitch = Pitch::from_u8(45);
 
 /// Parses a nbs file from a byte array
 ///
@@ -267,48 +262,6 @@ fn parse_instruments(
     }
 
     Ok(Instruments::from_custom_instruments(custom_instruments))
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) struct NBSNote {
-    instrument: u8,
-    key: i8,
-    velocity: i8,
-    pan: u8,
-    pitch: i16,
-}
-
-impl NBSNote {
-    pub fn to_note(
-        self,
-        instruments: &Instruments,
-        vanilla_instrument_count: u8,
-    ) -> Result<Note, NbsNoteError> {
-        let instrument_index = self
-            .instrument
-            .checked_sub(vanilla_instrument_count)
-            .map_or_else(
-                || InstrumentIndex::Vanilla {
-                    index: NonZeroU16::MIN.saturating_add(u16::from(self.instrument)),
-                },
-                |custom_idx| InstrumentIndex::Custom {
-                    index: NonZeroU16::MIN.saturating_add(u16::from(custom_idx)),
-                },
-            );
-        let instrument = instruments
-            .get_instrument(instrument_index)
-            .ok_or(NbsNoteError::InstrumentLookup(instrument_index))?;
-
-        Ok(Note {
-            instrument_index,
-            volume: Volume::from_nbs(self.velocity)?,
-            pitch: instrument
-                .pitch_center
-                .unwrap_or_default()
-                .offset_clamped(PitchOffset::from_nbs(self.key, self.pitch)),
-            pan: Pan::from_nbs(self.pan)?,
-        })
-    }
 }
 
 fn nbs_number<T: FromLittleEndianBytes>(
