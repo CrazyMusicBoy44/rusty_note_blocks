@@ -6,6 +6,7 @@ use hound::WavWriter;
 use indicatif::{ProgressBar, ProgressStyle};
 use rayon::prelude::*;
 use rnb_audio::Mixer;
+use rnb_core::decode_bytes;
 use std::{ffi::OsStr, fs, path::PathBuf};
 
 fn main() -> Result<(), Error> {
@@ -50,7 +51,7 @@ fn main() -> Result<(), Error> {
 
 fn render_file(file: &PathBuf) -> Result<(), Error> {
     let bytes = fs::read(file).with_context(|| format!("Couldn't read {}", file.display()))?;
-    let song = rnb_core::nbs::load_from_bytes(&bytes).with_context(|| "Song decoding failed")?;
+    let song = rnb_core::decode_bytes(&bytes).with_context(|| "Song decoding failed")?;
     let mixer = Mixer::new(&song);
     let progress_bar = ProgressBar::new(mixer.length_in_samples().to_u64())
         .with_style(
@@ -113,7 +114,7 @@ fn convert_file_to_format(
     println!("{}", output_file.display());
     println!("{output_format:?}");
     let bytes = fs::read(file).context("Reading file failed")?;
-    // let song = match format
+    let _song = decode_bytes(&bytes).context("Decoding song failed")?;
     Ok(())
 }
 
