@@ -53,14 +53,7 @@ fn parse_header(bytes: &[u8], index: &mut usize) -> Result<(SongMetadata, u16, u
             "Only NBS version 4 through 6 is supported",
         ));
     }
-    let signed_vanilla_instrument_count: i8 = nbs_number(bytes, index)?;
-    let vanilla_instrument_count: u8 =
-        signed_vanilla_instrument_count.try_into().map_err(|_| {
-            LoadError::new(
-                LoadErrorKind::InvalidData,
-                "Vanilla instrument count is negative",
-            )
-        })?;
+    let vanilla_instrument_count: u8 = nbs_number(bytes, index)?;
     let song_length: u16 = nbs_number(bytes, index)?;
     let layer_count: u16 = nbs_number(bytes, index)?;
     let name: String = nbs_string(bytes, index)?;
