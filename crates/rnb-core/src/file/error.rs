@@ -42,6 +42,9 @@ pub enum NbsLoadError {
     #[error("Error while loading header")]
     Header(#[from] NbsHeaderError),
 
+    #[error("Error while loading notes")]
+    Notes,
+
     #[error("Error while loading layers")]
     Layers(#[from] NbsLayerSectionError),
 
@@ -122,6 +125,37 @@ pub enum NbsHeaderError {
 
     #[error("Error while reading Loop start tick")]
     LoopStartTick(#[source] NbsNumberReadError),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsNoteSectionError {
+    #[error("Error with the tick delta")]
+    TickDelta(#[source] DeltaError),
+
+    #[error("Error with the layer delta")]
+    LayerDelta(#[source] DeltaError),
+
+    #[error("Error with note at tick {tick}, layer {layer}")]
+    Note {
+        source: NbsNoteError,
+        tick: i32,
+        layer: i16,
+    },
+
+    #[error("This should be impossible, this must be a bug then, the {1} counter ended up negative (`{0}`)")]
+    NegativeLayerOrTick(i32, &'static str),
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum DeltaError {
+    #[error("Error while reading the delta")]
+    Read(#[from] NbsNumberReadError),
+
+    #[error("Delta was negative")]
+    Negative,
+
+    #[error("Delta overflowed (nbs songs shouldn't go that big anyways)")]
+    Overflow,
 }
 
 #[derive(Debug, thiserror::Error)]
