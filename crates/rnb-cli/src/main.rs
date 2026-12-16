@@ -63,9 +63,6 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
     // println!("length of longest sound is {}", mixer.longest_in_samples());
     let new_file = file.with_extension("wav");
 
-    let mut writer =
-        WavWriter::create(&new_file, WAV_SPEC).with_context(|| "Couldn't write file")?;
-
     let chunks: Vec<Vec<f32>> = (0..=(mixer.length_in_samples() / BUFFER_LENGTH))
         .into_par_iter()
         .map(|i| {
@@ -85,16 +82,25 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
         )
         .with_message(format!("Writing to {}", new_file.display()));
 
+    let mut writer =
+        WavWriter::create(&new_file, WAV_SPEC).with_context(|| "Couldn't write file")?;
+
+    let total_i16_samples: u32 = (chunks.len().saturating_mul(BUFFER_LENGTH).saturating_mul(2))
+        .try_into()
+        .unwrap_or(u32::MAX);
+
+    let mut fast_writer = writer.get_i16_writer(total_i16_samples);
+
     for samples in chunks {
         for sample in samples {
-            writer
-                .write_sample(sample.to_i16_sample())
-                .with_context(|| "Sample failed to write")?;
+            fast_writer.write_sample(sample.to_i16_sample());
         }
         progress_bar_2.inc(BUFFER_LENGTH.to_u64());
     }
 
     progress_bar_2.finish_and_clear();
+
+    fast_writer.flush().context("flushing of fast writer failed")?;
 
     writer
         .finalize()
