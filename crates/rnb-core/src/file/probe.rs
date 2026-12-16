@@ -1,3 +1,5 @@
+use crate::rnbf::MIMETYPE_FULL;
+
 pub enum FileFormat {
     Rnbf,
     Nbs,
@@ -5,11 +7,17 @@ pub enum FileFormat {
 }
 
 const ZIP_MAGIC: &[u8] = b"PK\x03\x04";
+const MIDI_MAGIC: &[u8] = b"MThd";
 
 #[must_use]
 pub fn probe_bytes(bytes: &[u8]) -> Option<FileFormat> {
-    if bytes.starts_with(ZIP_MAGIC) {
-        return Some(FileFormat::Rnbf)
+    if bytes.starts_with(ZIP_MAGIC) && let Some(mime_slice) = bytes.get(30..) && mime_slice.starts_with(MIMETYPE_FULL) {
+        Some(FileFormat::Rnbf)
+    } else if bytes.starts_with(MIDI_MAGIC) {
+        Some(FileFormat::Midi)
+    } else if bytes.starts_with(&[0x00, 0x00]) && bytes.get(2).is_some_and(|byte| (4..=6).contains(byte)) {
+        Some(FileFormat::Nbs)
+    } else {
+        None
     }
-    None
 }
