@@ -1,5 +1,3 @@
-pub enum RnbError {}
-
 #[derive(Debug, thiserror::Error)]
 pub enum PitchError {
     #[error("Pitch value would be too low/underflow")]

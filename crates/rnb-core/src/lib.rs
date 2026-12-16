@@ -40,5 +40,3 @@ pub use grid::NoteGrid;
 pub use grid::TickNotes;
 
 pub use vanilla_instrument::NUM_VANILLA_INSTRUMENTS;
-
-pub use error::RnbError;
