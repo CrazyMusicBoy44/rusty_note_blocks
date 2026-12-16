@@ -1,7 +1,4 @@
-use crate::{
-    InstrumentIndex, NumberError,
-    error::{PanError, PitchError, VolumeError},
-};
+use crate::NumberError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadErrorKind {

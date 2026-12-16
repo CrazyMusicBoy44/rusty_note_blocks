@@ -1,11 +1,10 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, NbsLoadError, Note, NoteGrid, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::{error::IndexError, nbs::error::{
+    Instrument, Instruments, LayerData, NbsLoadError, NoteGrid, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::{error::IndexError, nbs::error::{
         NbsDeltaError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError,
-        NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteError, NbsNoteReadError,
+        NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteReadError,
         NbsNoteSectionError, NbsNumberReadError, NbsStringReadError,
     }}, nbs::NBSNote,
 };
-use std::num::NonZeroU16;
 
 /// Parses a nbs file from a byte array
 ///
