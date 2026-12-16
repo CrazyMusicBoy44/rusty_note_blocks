@@ -1,6 +1,6 @@
 use crate::{
-    Instrument, InstrumentIndex, Instruments, LayerData, LoadError, LoadErrorKind, LoadResult, NbsLoadError, Note, NoteGrid, NumberError, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::error::{
-        DeltaError, IndexError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError, NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteError, NbsNoteSectionError, NbsNumberReadError, NbsStringReadError,
+    Instrument, InstrumentIndex, Instruments, LayerData, NbsLoadError, Note, NoteGrid, Pan, Pitch, PitchOffset, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::error::{
+        DeltaError, IndexError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError, NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteError, NbsNoteReadError, NbsNoteSectionError, NbsNumberReadError, NbsStringReadError,
     },
 };
 use std::num::NonZeroU16;
@@ -19,7 +19,7 @@ pub fn load_from_bytes(bytes: &[u8]) -> Result<Song, NbsLoadError> {
     let (metadata, song_length, vanilla_instrument_count, layer_count) =
         parse_header(bytes, &mut index)?;
 
-    let note_grid = parse_notes(bytes, &mut index, song_length).map_err(|_| NbsLoadError::Notes)?;
+    let note_grid = parse_notes(bytes, &mut index, song_length)?;
 
     let layer_data = parse_layers(bytes, &mut index, layer_count)?;
 
@@ -126,11 +126,31 @@ fn parse_notes(
                 }
             }
             let note = NBSNote {
-                instrument: nbs_number(bytes, index)?,
-                key: nbs_number(bytes, index)?,
-                velocity: nbs_number(bytes, index)?,
-                pan: nbs_number(bytes, index)?,
-                pitch: nbs_number(bytes, index)?,
+                instrument: nbs_number(bytes, index).map_err(|err| NbsNoteSectionError::Note {
+                    source: NbsNoteReadError::Instrument(err),
+                    tick,
+                    layer,
+                })?,
+                key: nbs_number(bytes, index).map_err(|err| NbsNoteSectionError::Note {
+                    source: NbsNoteReadError::Key(err),
+                    tick,
+                    layer,
+                })?,
+                velocity: nbs_number(bytes, index).map_err(|err| NbsNoteSectionError::Note {
+                    source: NbsNoteReadError::Velocity(err),
+                    tick,
+                    layer,
+                })?,
+                pan: nbs_number(bytes, index).map_err(|err| NbsNoteSectionError::Note {
+                    source: NbsNoteReadError::Pan(err),
+                    tick,
+                    layer,
+                })?,
+                pitch: nbs_number(bytes, index).map_err(|err| NbsNoteSectionError::Note {
+                    source: NbsNoteReadError::Pitch(err),
+                    tick,
+                    layer,
+                })?,
             };
             tick_notes.push((
                 u32::try_from(layer).map_err(|_| NbsNoteSectionError::NegativeLayerOrTick(i32::from(layer), "layer"))?,

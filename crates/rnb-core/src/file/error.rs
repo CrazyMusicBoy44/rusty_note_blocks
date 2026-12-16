@@ -43,7 +43,7 @@ pub enum NbsLoadError {
     Header(#[from] NbsHeaderError),
 
     #[error("Error while loading notes")]
-    Notes,
+    Notes(#[from] NbsNoteSectionError),
 
     #[error("Error while loading layers")]
     Layers(#[from] NbsLayerSectionError),
@@ -137,7 +137,7 @@ pub enum NbsNoteSectionError {
 
     #[error("Error with note at tick {tick}, layer {layer}")]
     Note {
-        source: NbsNoteError,
+        source: NbsNoteReadError,
         tick: i32,
         layer: i16,
     },
@@ -156,6 +156,24 @@ pub enum DeltaError {
 
     #[error("Delta overflowed (nbs songs shouldn't go that big anyways)")]
     Overflow,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NbsNoteReadError {
+    #[error("Error while reading pitch")]
+    Pitch(#[source] NbsNumberReadError),
+
+    #[error("Error while reading key")]
+    Key(#[source] NbsNumberReadError),
+
+    #[error("Error while reading pan")]
+    Pan(#[source] NbsNumberReadError),
+
+    #[error("Error while reading velocity")]
+    Velocity(#[source] NbsNumberReadError),
+
+    #[error("Error while reading instrument")]
+    Instrument(#[source] NbsNumberReadError),
 }
 
 #[derive(Debug, thiserror::Error)]
