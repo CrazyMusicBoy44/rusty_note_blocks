@@ -15,6 +15,8 @@ pub use file::LoadError;
 pub use file::LoadErrorKind;
 pub use file::LoadResult;
 pub use file::NbsLoadError;
+pub use file::FileFormat;
+pub use file::probe_bytes;
 pub use file::nbs;
 pub use file::rnbf;
 
