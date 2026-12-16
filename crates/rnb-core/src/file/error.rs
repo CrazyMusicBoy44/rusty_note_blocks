@@ -1,39 +1,14 @@
-use crate::NumberError;
+#[derive(Debug, thiserror::Error)]
+pub enum DecodeError {
+    #[error("No format was found after probing file")]
+    NoFormatFound,
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LoadErrorKind {
-    Unsupported,
-    InvalidData,
-    UnexpectedEof,
-    Number(NumberError),
-    ShouldNotBePossible,
+    #[error("Error while decoding nbs file")]
+    Nbs,
+
+    #[error("Error while decoding rnbf file")]
+    Rnbf,
 }
-
-#[derive(Debug)]
-pub struct LoadError {
-    pub kind: LoadErrorKind,
-    pub message: String,
-}
-
-impl LoadError {
-    pub fn new(kind: LoadErrorKind, message: impl Into<String>) -> Self {
-        Self {
-            kind,
-            message: message.into(),
-        }
-    }
-}
-
-impl std::fmt::Display for LoadError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:?}: {}", self.kind, self.message)
-    }
-}
-
-impl std::error::Error for LoadError {}
-
-pub type LoadResult<T> = Result<T, LoadError>;
-
 
 #[derive(Debug, thiserror::Error)]
 pub enum IndexError {

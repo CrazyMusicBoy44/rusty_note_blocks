@@ -1,4 +1,4 @@
-use crate::rnbf::MIMETYPE_FULL;
+use crate::{Song, file::error::DecodeError, rnbf::MIMETYPE_FULL};
 
 pub enum FileFormat {
     Rnbf,
@@ -20,4 +20,8 @@ pub fn probe_bytes(bytes: &[u8]) -> Option<FileFormat> {
     } else {
         None
     }
+}
+
+pub fn decode_bytes(bytes: &[u8]) -> Result<Song, DecodeError> {
+    Err(DecodeError::NoFormatFound.into())
 }
