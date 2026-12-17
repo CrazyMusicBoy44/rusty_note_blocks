@@ -1,4 +1,4 @@
-use crate::{Song, file::error::DecodeError, nbs, rnbf::MIMETYPE_FULL};
+use crate::{Song, file::error::DecodeError, nbs, rnbf::{MIMETYPE_FULL, ZIP_MAGIC}};
 
 pub enum FileFormat {
     Rnbf,
@@ -6,7 +6,6 @@ pub enum FileFormat {
     Midi,
 }
 
-const ZIP_MAGIC: &[u8] = b"PK\x03\x04";
 const MIDI_MAGIC: &[u8] = b"MThd";
 
 #[must_use]
