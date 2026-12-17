@@ -1,8 +1,5 @@
 use crate::{
-    Song,
-    file::error::DecodeError,
-    nbs,
-    rnbf::{self, MIMETYPE_FULL, ZIP_MAGIC},
+    Song, file::error::{DecodeError, EncodeError}, nbs, rnbf::{self, MIMETYPE_FULL, ZIP_MAGIC},
 };
 
 pub enum FileFormat {

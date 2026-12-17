@@ -13,6 +13,12 @@ pub enum DecodeError {
 }
 
 #[derive(Debug, thiserror::Error)]
+pub enum EncodeError {
+    #[error("Error while saving rnbf file")]
+    Rnbf(#[from] rnbf::error::SaveError),
+}
+
+#[derive(Debug, thiserror::Error)]
 pub enum IndexError {
     #[error("Trying to read that content would overflow usize")]
     Overflow,
