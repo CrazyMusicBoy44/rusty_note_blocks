@@ -7,106 +7,106 @@ use crate::{
 };
 
 #[derive(Debug, Error)]
-pub enum NbsLoadError {
+pub enum LoadError {
     #[error("Error while loading header")]
-    Header(#[from] NbsHeaderError),
+    Header(#[from] HeaderError),
 
     #[error("Error while loading notes")]
-    Notes(#[from] NbsNoteSectionError),
+    Notes(#[from] NoteSectionError),
 
     #[error("Error while loading layers")]
-    Layers(#[from] NbsLayerSectionError),
+    Layers(#[from] LayerSectionError),
 
     #[error("Error while loading custom instruments")]
-    Instruments(#[from] NbsInstrumentSectionError),
+    Instruments(#[from] InstrumentSectionError),
 }
 
 #[derive(Debug, Error)]
-pub enum NbsHeaderError {
+pub enum HeaderError {
     #[error("Error while reading the initial bytes that should be zero")]
-    InitialBytes(#[source] NbsNumberReadError),
+    InitialBytes(#[source] NumberReadError),
 
     #[error("The file did not begin 0x0000 (if this is a classic nbs file, that is unsupported)")]
     DidNotBeginWithZero,
 
     #[error("Error while reading the nbs version number")]
-    NbsVersion(#[source] NbsNumberReadError),
+    NbsVersion(#[source] NumberReadError),
 
     #[error("The nbs version `{0}` is not supported, only versions 4-6 are")]
     UnsupportedNbsVersion(i8),
 
     #[error("Error while reading Vanilla Instrument Count")]
-    VanillaInstrumentCount(#[source] NbsNumberReadError),
+    VanillaInstrumentCount(#[source] NumberReadError),
 
     #[error("Error while reading Song Length")]
-    SongLength(#[source] NbsNumberReadError),
+    SongLength(#[source] NumberReadError),
 
     #[error("Error while reading Layer Count")]
-    LayerCount(#[source] NbsNumberReadError),
+    LayerCount(#[source] NumberReadError),
 
     #[error("Error while reading Name")]
-    Name(#[source] NbsStringReadError),
+    Name(#[source] StringReadError),
 
     #[error("Error while reading Author")]
-    Author(#[source] NbsStringReadError),
+    Author(#[source] StringReadError),
 
     #[error("Error while reading Original Author")]
-    OriginalAuthor(#[source] NbsStringReadError),
+    OriginalAuthor(#[source] StringReadError),
 
     #[error("Error while reading Description")]
-    Description(#[source] NbsStringReadError),
+    Description(#[source] StringReadError),
 
     #[error("Error while reading Raw Song Tempo")]
-    RawSongTempo(#[source] NbsNumberReadError),
+    RawSongTempo(#[source] NumberReadError),
 
     #[error("Error while reading Auto Saving")]
-    AutoSaving(#[source] NbsNumberReadError),
+    AutoSaving(#[source] NumberReadError),
 
     #[error("Error while reading Auto Saving Interval")]
-    AutoSavingInterval(#[source] NbsNumberReadError),
+    AutoSavingInterval(#[source] NumberReadError),
 
     #[error("Error while reading time signature")]
-    TimeSignature(#[source] NbsNumberReadError),
+    TimeSignature(#[source] NumberReadError),
 
     #[error("Error while reading minutes spent")]
-    MinutesSpent(#[source] NbsNumberReadError),
+    MinutesSpent(#[source] NumberReadError),
 
     #[error("Error while reading left clicks")]
-    LeftClicks(#[source] NbsNumberReadError),
+    LeftClicks(#[source] NumberReadError),
 
     #[error("Error while reading right clicks")]
-    RightClicks(#[source] NbsNumberReadError),
+    RightClicks(#[source] NumberReadError),
 
     #[error("Error while reading note blocks added")]
-    NoteBlocksAdded(#[source] NbsNumberReadError),
+    NoteBlocksAdded(#[source] NumberReadError),
 
     #[error("Error while reading note blocks removed")]
-    NoteBlocksRemoved(#[source] NbsNumberReadError),
+    NoteBlocksRemoved(#[source] NumberReadError),
 
     #[error("Error while reading imported file name")]
-    ImportedFileName(#[source] NbsStringReadError),
+    ImportedFileName(#[source] StringReadError),
 
     #[error("Error while reading loop enabled")]
-    LoopEnabled(#[source] NbsNumberReadError),
+    LoopEnabled(#[source] NumberReadError),
 
     #[error("Error while reading max loop count")]
-    MaxLoopCount(#[source] NbsNumberReadError),
+    MaxLoopCount(#[source] NumberReadError),
 
     #[error("Error while reading Loop start tick")]
-    LoopStartTick(#[source] NbsNumberReadError),
+    LoopStartTick(#[source] NumberReadError),
 }
 
 #[derive(Debug, Error)]
-pub enum NbsNoteSectionError {
+pub enum NoteSectionError {
     #[error("Error with the tick delta")]
-    TickDelta(#[source] NbsDeltaError),
+    TickDelta(#[source] DeltaError),
 
     #[error("Error with the layer delta")]
-    LayerDelta(#[source] NbsDeltaError),
+    LayerDelta(#[source] DeltaError),
 
     #[error("Error with note at tick {tick}, layer {layer}")]
     Note {
-        source: NbsNoteReadError,
+        source: NoteReadError,
         tick: i32,
         layer: i16,
     },
@@ -118,9 +118,9 @@ pub enum NbsNoteSectionError {
 }
 
 #[derive(Debug, Error)]
-pub enum NbsDeltaError {
+pub enum DeltaError {
     #[error("Error while reading the delta")]
-    Read(#[from] NbsNumberReadError),
+    Read(#[from] NumberReadError),
 
     #[error("Delta was negative")]
     Negative,
@@ -130,55 +130,55 @@ pub enum NbsDeltaError {
 }
 
 #[derive(Debug, Error)]
-pub enum NbsNoteReadError {
+pub enum NoteReadError {
     #[error("Error while reading pitch")]
-    Pitch(#[source] NbsNumberReadError),
+    Pitch(#[source] NumberReadError),
 
     #[error("Error while reading key")]
-    Key(#[source] NbsNumberReadError),
+    Key(#[source] NumberReadError),
 
     #[error("Error while reading pan")]
-    Pan(#[source] NbsNumberReadError),
+    Pan(#[source] NumberReadError),
 
     #[error("Error while reading velocity")]
-    Velocity(#[source] NbsNumberReadError),
+    Velocity(#[source] NumberReadError),
 
     #[error("Error while reading instrument")]
-    Instrument(#[source] NbsNumberReadError),
+    Instrument(#[source] NumberReadError),
 }
 
 #[derive(Debug, Error)]
-pub enum NbsInstrumentSectionError {
+pub enum InstrumentSectionError {
     #[error("Error while reading the number of custom instruments")]
-    InstrumentCount(#[source] NbsNumberReadError),
+    InstrumentCount(#[source] NumberReadError),
 
     #[error("Error while reading instrument {index}")]
     CustomInstrumentError {
-        source: NbsInstrumentError,
+        source: InstrumentError,
         index: u8,
     },
 }
 
 #[derive(Debug, Error)]
-pub enum NbsInstrumentError {
+pub enum InstrumentError {
     #[error("Error while reading custom instrument name")]
-    Name(#[source] NbsStringReadError),
+    Name(#[source] StringReadError),
 
     #[error("Error while reading custom instrument sound file")]
-    SoundFile(#[source] NbsStringReadError),
+    SoundFile(#[source] StringReadError),
 
     #[error("Error while reading custom instrument key")]
-    Key(#[source] NbsNumberReadError),
+    Key(#[source] NumberReadError),
 
     #[error("Error while reading should_press_piano_key")]
-    ShouldPressPianoKey(#[source] NbsNumberReadError),
+    ShouldPressPianoKey(#[source] NumberReadError),
 
     #[error("Error while converting nbs key to rnb pitch")]
     Pitch(#[from] PitchError),
 }
 
 #[derive(Debug, Error)]
-pub enum NbsNoteError {
+pub enum NoteError {
     #[error("Error while decoding pitch")]
     Pitch(#[from] PitchError),
 
@@ -194,36 +194,36 @@ pub enum NbsNoteError {
 
 #[derive(Debug, Error)]
 #[error("Error while loading layer {index}")]
-pub struct NbsLayerSectionError {
-    pub source: NbsLayerError,
+pub struct LayerSectionError {
+    pub source: LayerError,
     pub index: u16,
 }
 
 #[derive(Debug, Error)]
-pub enum NbsLayerError {
+pub enum LayerError {
     #[error("Error while reading layer name")]
-    Name(#[from] NbsStringReadError),
+    Name(#[from] StringReadError),
 
     #[error("Error while reading layer lock")]
-    Lock(#[from] NbsLayerLockError),
+    Lock(#[from] LayerLockError),
 
     #[error("Error while reading layer volume")]
-    VolumeReading(#[source] NbsNumberReadError),
+    VolumeReading(#[source] NumberReadError),
 
     #[error("Error while decoding layer volume")]
     Volume(#[from] VolumeError),
 
     #[error("Error while reading layer pan")]
-    PanReading(#[source] NbsNumberReadError),
+    PanReading(#[source] NumberReadError),
 
     #[error("Error while decoding layer pan")]
     Pan(#[from] PanError),
 }
 
 #[derive(Debug, Error)]
-pub enum NbsLayerLockError {
+pub enum LayerLockError {
     #[error("Layer lock decoding errored")]
-    Decoding(#[from] NbsNumberReadError),
+    Decoding(#[from] NumberReadError),
 
     #[error("Layer lock was too low")]
     Low,
@@ -233,7 +233,7 @@ pub enum NbsLayerLockError {
 }
 
 #[derive(Debug, Error)]
-pub enum NbsNumberReadError {
+pub enum NumberReadError {
     #[error("Received invalid data while parsing bytes into {0}")]
     InvalidData(&'static str),
 
@@ -242,12 +242,12 @@ pub enum NbsNumberReadError {
 }
 
 #[derive(Debug, Error)]
-pub enum NbsStringReadError {
+pub enum StringReadError {
     #[error("NBS String had negative length ({0})")]
     NegativeLength(i32),
 
     #[error("The length prefix to the string was unreadable")]
-    LengthNumber(#[source] NbsNumberReadError),
+    LengthNumber(#[source] NumberReadError),
 
     #[error("Index error while reading NBS String")]
     Index(#[from] IndexError),

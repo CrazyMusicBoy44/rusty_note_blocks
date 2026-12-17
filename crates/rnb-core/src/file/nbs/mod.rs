@@ -1,7 +1,7 @@
 use std::num::NonZeroU16;
 
 use crate::{
-    InstrumentIndex, Instruments, Note, Pan, Pitch, PitchOffset, Volume, nbs::error::NbsNoteError,
+    InstrumentIndex, Instruments, Note, Pan, Pitch, PitchOffset, Volume, nbs::error::NoteError,
 };
 
 pub(crate) mod error;
@@ -25,7 +25,7 @@ impl NBSNote {
         self,
         instruments: &Instruments,
         vanilla_instrument_count: u8,
-    ) -> Result<Note, NbsNoteError> {
+    ) -> Result<Note, NoteError> {
         let instrument_index = self
             .instrument
             .checked_sub(vanilla_instrument_count)
@@ -39,7 +39,7 @@ impl NBSNote {
             );
         let instrument = instruments
             .get_instrument(instrument_index)
-            .ok_or(NbsNoteError::InstrumentLookup(instrument_index))?;
+            .ok_or(NoteError::InstrumentLookup(instrument_index))?;
 
         Ok(Note {
             instrument_index,
