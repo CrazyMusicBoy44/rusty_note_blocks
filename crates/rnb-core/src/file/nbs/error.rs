@@ -1,6 +1,8 @@
+use thiserror::Error;
+
 use crate::{InstrumentIndex, error::{PanError, PitchError, VolumeError}, file::error::IndexError};
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsLoadError {
     #[error("Error while loading header")]
     Header(#[from] NbsHeaderError),
@@ -15,7 +17,7 @@ pub enum NbsLoadError {
     Instruments(#[from] NbsInstrumentSectionError),
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsHeaderError {
     #[error("Error while reading the initial bytes that should be zero")]
     InitialBytes(#[source] NbsNumberReadError),
@@ -90,7 +92,7 @@ pub enum NbsHeaderError {
     LoopStartTick(#[source] NbsNumberReadError),
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsNoteSectionError {
     #[error("Error with the tick delta")]
     TickDelta(#[source] NbsDeltaError),
@@ -111,7 +113,7 @@ pub enum NbsNoteSectionError {
     NegativeLayerOrTick(i32, &'static str),
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsDeltaError {
     #[error("Error while reading the delta")]
     Read(#[from] NbsNumberReadError),
@@ -123,7 +125,7 @@ pub enum NbsDeltaError {
     Overflow,
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsNoteReadError {
     #[error("Error while reading pitch")]
     Pitch(#[source] NbsNumberReadError),
@@ -141,7 +143,7 @@ pub enum NbsNoteReadError {
     Instrument(#[source] NbsNumberReadError),
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsInstrumentSectionError {
     #[error("Error while reading the number of custom instruments")]
     InstrumentCount(#[source] NbsNumberReadError),
@@ -153,7 +155,7 @@ pub enum NbsInstrumentSectionError {
     },
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsInstrumentError {
     #[error("Error while reading custom instrument name")]
     Name(#[source] NbsStringReadError),
@@ -171,7 +173,7 @@ pub enum NbsInstrumentError {
     Pitch(#[from] PitchError),
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsNoteError {
     #[error("Error while decoding pitch")]
     Pitch(#[from] PitchError),
@@ -186,14 +188,14 @@ pub enum NbsNoteError {
     InstrumentLookup(InstrumentIndex),
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 #[error("Error while loading layer {index}")]
 pub struct NbsLayerSectionError {
     pub source: NbsLayerError,
     pub index: u16,
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsLayerError {
     #[error("Error while reading layer name")]
     Name(#[from] NbsStringReadError),
@@ -214,7 +216,7 @@ pub enum NbsLayerError {
     Pan(#[from] PanError),
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsLayerLockError {
     #[error("Layer lock decoding errored")]
     Decoding(#[from] NbsNumberReadError),
@@ -226,7 +228,7 @@ pub enum NbsLayerLockError {
     High,
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsNumberReadError {
     #[error("Recieved invalid data while parsing bytes into {0}")]
     InvalidData(&'static str),
@@ -235,7 +237,7 @@ pub enum NbsNumberReadError {
     Index(#[from] IndexError),
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Error)]
 pub enum NbsStringReadError {
     #[error("NBS String had negative length ({0})")]
     NegativeLength(i32),
