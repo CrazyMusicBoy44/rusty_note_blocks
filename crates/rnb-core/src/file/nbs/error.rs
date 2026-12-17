@@ -234,7 +234,7 @@ pub enum NbsLayerLockError {
 
 #[derive(Debug, Error)]
 pub enum NbsNumberReadError {
-    #[error("Recieved invalid data while parsing bytes into {0}")]
+    #[error("Received invalid data while parsing bytes into {0}")]
     InvalidData(&'static str),
 
     #[error("Index error while reading NBS Number")]
