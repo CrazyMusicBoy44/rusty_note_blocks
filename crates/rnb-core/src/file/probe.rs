@@ -43,3 +43,11 @@ pub fn decode_bytes(bytes: &[u8]) -> Result<Song, DecodeError> {
         FileFormat::Midi => todo!(),
     }
 }
+
+pub fn save_to_bytes(song: &Song, format: FileFormat) -> Result<Vec<u8>, EncodeError> {
+    match format {
+        FileFormat::Rnbf => Ok(rnbf::save_to_bytes(song)?),
+        FileFormat::Nbs => todo!(),
+        FileFormat::Midi => todo!(),
+    }
+}
