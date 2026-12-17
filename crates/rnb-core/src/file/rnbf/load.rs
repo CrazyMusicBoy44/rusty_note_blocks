@@ -1,9 +1,9 @@
 use crate::{
-    Song,
-    rnbf::{RnbfLoadError, ZIP_MAGIC},
+    Song, rnbf::{ZIP_MAGIC, error::RnbfLoadError},
 };
 
-#[must_use]
+/// # Errors
+/// returns descriptive errors if something went wrong
 pub fn load_from_bytes(bytes: &[u8]) -> Result<Song, RnbfLoadError> {
     if !bytes.starts_with(ZIP_MAGIC) {
         return Err(RnbfLoadError::NotZipFile);

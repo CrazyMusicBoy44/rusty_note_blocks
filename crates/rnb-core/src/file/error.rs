@@ -1,4 +1,4 @@
-use crate::{nbs::error::NbsLoadError, rnbf::RnbfLoadError};
+use crate::{nbs::error::NbsLoadError, rnbf::error::RnbfLoadError};
 
 #[derive(Debug, thiserror::Error)]
 pub enum DecodeError {

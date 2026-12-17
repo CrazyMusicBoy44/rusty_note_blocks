@@ -4,7 +4,7 @@ use crate::{
     InstrumentIndex, Instruments, Note, Pan, Pitch, PitchOffset, Volume, nbs::error::NbsNoteError,
 };
 
-pub mod error;
+pub(crate) mod error;
 mod load;
 
 pub use load::load_from_bytes;
