@@ -1,4 +1,5 @@
 use thiserror::Error;
+use zip::result::ZipError;
 
 #[derive(Debug, Error)]
 pub enum LoadError {
@@ -8,5 +9,6 @@ pub enum LoadError {
 
 #[derive(Debug, Error)]
 pub enum SaveError {
-
+    #[error("Error regarding the zipping of the file")]
+    Zip(#[from] ZipError),
 }
