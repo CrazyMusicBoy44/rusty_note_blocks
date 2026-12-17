@@ -1,6 +1,10 @@
 use thiserror::Error;
 
-use crate::{InstrumentIndex, error::{PanError, PitchError, VolumeError}, file::error::IndexError};
+use crate::{
+    InstrumentIndex,
+    error::{PanError, PitchError, VolumeError},
+    file::error::IndexError,
+};
 
 #[derive(Debug, Error)]
 pub enum NbsLoadError {
@@ -248,4 +252,3 @@ pub enum NbsStringReadError {
     #[error("Index error while reading NBS String")]
     Index(#[from] IndexError),
 }
-

@@ -12,9 +12,9 @@ pub use instrument::RawImage;
 pub use instrument::RawSound;
 
 pub use file::FileFormat;
-pub use file::probe_bytes;
 pub use file::decode_bytes;
 pub use file::nbs;
+pub use file::probe_bytes;
 pub use file::rnbf;
 
 pub use note::InstrumentIndex;

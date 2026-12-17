@@ -1,9 +1,16 @@
 use crate::{
-    Instrument, Instruments, LayerData, NoteGrid, Pan, Pitch, RawImage, RawSound, Song, SongMetadata, Tempo, Volume, error::PitchError, file::{error::IndexError, nbs::error::{
-        NbsDeltaError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError,
-        NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteReadError,
-        NbsNoteSectionError, NbsNumberReadError, NbsStringReadError,
-    }}, nbs::{NBSNote, error::NbsLoadError},
+    Instrument, Instruments, LayerData, NoteGrid, Pan, Pitch, RawImage, RawSound, Song,
+    SongMetadata, Tempo, Volume,
+    error::PitchError,
+    file::{
+        error::IndexError,
+        nbs::error::{
+            NbsDeltaError, NbsHeaderError, NbsInstrumentError, NbsInstrumentSectionError,
+            NbsLayerError, NbsLayerLockError, NbsLayerSectionError, NbsNoteReadError,
+            NbsNoteSectionError, NbsNumberReadError, NbsStringReadError,
+        },
+    },
+    nbs::{NBSNote, error::NbsLoadError},
 };
 
 /// Parses a nbs file from a byte array

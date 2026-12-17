@@ -1,6 +1,8 @@
 use std::num::NonZeroU16;
 
-use crate::{InstrumentIndex, Instruments, Note, Pan, Pitch, PitchOffset, Volume, nbs::error::NbsNoteError};
+use crate::{
+    InstrumentIndex, Instruments, Note, Pan, Pitch, PitchOffset, Volume, nbs::error::NbsNoteError,
+};
 
 pub mod error;
 mod load;
@@ -8,7 +10,6 @@ mod load;
 pub use load::load_from_bytes;
 
 pub const DEFAULT_PITCH_CENTER: Pitch = Pitch::from_u8(45);
-
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) struct NBSNote {
@@ -51,5 +52,3 @@ impl NBSNote {
         })
     }
 }
-
-

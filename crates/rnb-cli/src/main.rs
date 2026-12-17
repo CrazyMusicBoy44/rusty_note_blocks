@@ -100,7 +100,9 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
 
     progress_bar_2.finish_and_clear();
 
-    fast_writer.flush().context("flushing of fast writer failed")?;
+    fast_writer
+        .flush()
+        .context("flushing of fast writer failed")?;
 
     writer
         .finalize()
