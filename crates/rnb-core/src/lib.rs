@@ -11,7 +11,6 @@ pub use instrument::Instruments;
 pub use instrument::RawImage;
 pub use instrument::RawSound;
 
-pub use file::NbsLoadError;
 pub use file::FileFormat;
 pub use file::probe_bytes;
 pub use file::decode_bytes;
