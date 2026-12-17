@@ -1,5 +1,8 @@
 use crate::{
-    Song, file::error::{DecodeError, EncodeError}, nbs, rnbf::{self, MIMETYPE_FULL, ZIP_MAGIC},
+    Song,
+    file::error::{DecodeError, EncodeError},
+    nbs,
+    rnbf::{self, MIMETYPE_FULL, ZIP_MAGIC},
 };
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]

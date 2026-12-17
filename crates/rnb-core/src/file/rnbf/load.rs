@@ -1,5 +1,6 @@
 use crate::{
-    Song, rnbf::{ZIP_MAGIC, error::LoadError},
+    Song,
+    rnbf::{ZIP_MAGIC, error::LoadError},
 };
 
 /// # Errors

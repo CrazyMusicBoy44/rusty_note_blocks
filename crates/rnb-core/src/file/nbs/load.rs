@@ -5,9 +5,9 @@ use crate::{
     file::{
         error::IndexError,
         nbs::error::{
-            DeltaError, HeaderError, InstrumentError, InstrumentSectionError,
-            LayerError, LayerLockError, LayerSectionError, NoteReadError,
-            NoteSectionError, NumberReadError, StringReadError,
+            DeltaError, HeaderError, InstrumentError, InstrumentSectionError, LayerError,
+            LayerLockError, LayerSectionError, NoteReadError, NoteSectionError, NumberReadError,
+            StringReadError,
         },
     },
     nbs::{NBSNote, error::LoadError},
@@ -63,8 +63,7 @@ fn parse_header(
     let layer_count: u16 = nbs_number(bytes, index).map_err(HeaderError::LayerCount)?;
     let name: String = nbs_string(bytes, index).map_err(HeaderError::Name)?;
     let author: String = nbs_string(bytes, index).map_err(HeaderError::Author)?;
-    let original_author: String =
-        nbs_string(bytes, index).map_err(HeaderError::OriginalAuthor)?;
+    let original_author: String = nbs_string(bytes, index).map_err(HeaderError::OriginalAuthor)?;
     let description: String = nbs_string(bytes, index).map_err(HeaderError::Description)?;
     let raw_song_tempo: u16 = nbs_number(bytes, index).map_err(HeaderError::RawSongTempo)?;
     let tempo: Tempo = Tempo::from_tps(f64::from(raw_song_tempo) / 100.0);
@@ -75,8 +74,7 @@ fn parse_header(
     let _minutes_spent: i32 = nbs_number(bytes, index).map_err(HeaderError::MinutesSpent)?;
     let _left_clicks: i32 = nbs_number(bytes, index).map_err(HeaderError::LeftClicks)?;
     let _right_clicks: i32 = nbs_number(bytes, index).map_err(HeaderError::RightClicks)?;
-    let _note_blocks_added: i32 =
-        nbs_number(bytes, index).map_err(HeaderError::NoteBlocksAdded)?;
+    let _note_blocks_added: i32 = nbs_number(bytes, index).map_err(HeaderError::NoteBlocksAdded)?;
     let _note_blocks_removed: i32 =
         nbs_number(bytes, index).map_err(HeaderError::NoteBlocksRemoved)?;
     let _imported_file_name: String =
@@ -241,8 +239,7 @@ fn parse_instruments(
 
     for i in 0..custom_instrument_count {
         let mut func = || {
-            let custom_instrument_name =
-                nbs_string(bytes, index).map_err(InstrumentError::Name)?;
+            let custom_instrument_name = nbs_string(bytes, index).map_err(InstrumentError::Name)?;
             let _custom_instrument_sound_file =
                 nbs_string(bytes, index).map_err(InstrumentError::SoundFile)?;
             let custom_instrument_key: i8 =

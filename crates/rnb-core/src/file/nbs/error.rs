@@ -153,10 +153,7 @@ pub enum InstrumentSectionError {
     InstrumentCount(#[source] NumberReadError),
 
     #[error("Error while reading instrument {index}")]
-    CustomInstrumentError {
-        source: InstrumentError,
-        index: u8,
-    },
+    CustomInstrumentError { source: InstrumentError, index: u8 },
 }
 
 #[derive(Debug, Error)]

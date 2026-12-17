@@ -123,8 +123,10 @@ fn convert_file_to_format(
     println!("{output_format:?}");
     let bytes = fs::read(file).context("Reading file failed")?;
     let song = decode_bytes(&bytes).context("Decoding song failed")?;
-    let saved_bytes = save_to_bytes(&song, output_format.into()).context("Reencoding song failed")?;
-    fs::write(&output_file, saved_bytes).with_context(|| format!("Failed while writing {} to disk", output_file.display()))?;
+    let saved_bytes =
+        save_to_bytes(&song, output_format.into()).context("Reencoding song failed")?;
+    fs::write(&output_file, saved_bytes)
+        .with_context(|| format!("Failed while writing {} to disk", output_file.display()))?;
     Ok(())
 }
 
