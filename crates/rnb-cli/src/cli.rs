@@ -1,4 +1,5 @@
 use clap::{Parser, Subcommand, ValueEnum};
+use rnb_core::FileFormat;
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -30,6 +31,15 @@ pub enum Action {
 pub enum Format {
     Nbs,
     Rnbf,
+}
+
+impl From<Format> for FileFormat {
+    fn from(value: Format) -> Self {
+        match value {
+            Format::Rnbf => Self::Rnbf,
+            Format::Nbs => Self::Nbs,
+        }
+    }
 }
 
 pub const fn format_extensions(format: Format) -> &'static str {
