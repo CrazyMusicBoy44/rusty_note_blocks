@@ -29,8 +29,8 @@ pub enum Action {
 
 #[derive(ValueEnum, Clone, Copy, Debug)]
 pub enum Format {
-    Nbs,
     Rnbf,
+    Nbs,
 }
 
 impl From<Format> for FileFormat {
