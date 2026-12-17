@@ -1,4 +1,4 @@
-use crate::{Song, file::error::DecodeError, nbs, rnbf::{MIMETYPE_FULL, ZIP_MAGIC}};
+use crate::{Song, file::error::DecodeError, nbs, rnbf::{self, MIMETYPE_FULL, ZIP_MAGIC}};
 
 pub enum FileFormat {
     Rnbf,
@@ -28,7 +28,7 @@ pub fn probe_bytes(bytes: &[u8]) -> Option<FileFormat> {
 /// errors from the decoders
 pub fn decode_bytes(bytes: &[u8]) -> Result<Song, DecodeError> {
     match probe_bytes(bytes).ok_or(DecodeError::NoFormatFound)? {
-        FileFormat::Rnbf => todo!(),
+        FileFormat::Rnbf => Ok(rnbf::load_from_bytes(bytes)?),
         FileFormat::Nbs => Ok(nbs::load_from_bytes(bytes)?),
         FileFormat::Midi => todo!(),
     }
