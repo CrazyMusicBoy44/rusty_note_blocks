@@ -9,6 +9,12 @@ pub enum LoadError {
 
 #[derive(Debug, Error)]
 pub enum SaveError {
-    #[error("Error regarding the zipping of the file")]
-    Zip(#[from] ZipError),
+    #[error("Error while making the mimetype field")]
+    MimetypeInit(#[source] ZipError),
+
+    #[error("Error while writing the mimetype field")]
+    MimetypeWrite(#[source] std::io::Error),
+
+    #[error("Error while finalizing the file")]
+    Finalize(#[source] ZipError),
 }
