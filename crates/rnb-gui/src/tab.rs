@@ -1,4 +1,5 @@
 use crate::{AudioSession, Platform, State};
+use egui::{KeyboardShortcut, Rect};
 use rnb_audio::{Mixer, SoundCache};
 use rnb_core::{GridPoint, GridRect, InstrumentIndex, Instruments, Note, Song, ToUsize};
 use std::collections::HashMap;
@@ -41,6 +42,10 @@ impl<P: Platform> Tab<P> {
             && session.is_done()
         {
             self.state = State::Editing;
+        }
+
+        if ui.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(egui::Modifiers::CTRL, egui::Key::H))) {
+            self.scene_rect = Rect::from_min_size(egui::Pos2::ZERO, self.scene_rect.size())
         }
 
         egui::CentralPanel::default().show(ui, |ui| {
