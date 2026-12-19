@@ -49,7 +49,7 @@ impl<P: Platform> Tab<P> {
         }
 
         egui::CentralPanel::default().show(ui, |ui| {
-            egui::Scene::new()
+            crate::ClampedScene::new()
                 .zoom_range(4.0..=1024.0)
                 .drag_pan_buttons(egui::DragPanButtons::MIDDLE)
                 .show(ui, &mut self.scene_rect, |ui| {
