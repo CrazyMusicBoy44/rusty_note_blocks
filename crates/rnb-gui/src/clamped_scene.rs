@@ -197,6 +197,18 @@ impl ClampedScene {
         // Update the `to_global` transform based on use interaction:
         self.register_pan_and_zoom(&local_ui, &mut pan_response, to_global);
 
+        // Clamp the visible scene rect so it can't go into negative coordinates.
+        // e.g. ((-1, 0), (2, 3)) is shifted to ((0, 0), (3, 3)).
+        let visible_scene_rect = to_global.inverse() * outer_rect;
+        let clamp = Vec2::new(
+            visible_scene_rect.min.x.min(0.0),
+            visible_scene_rect.min.y.min(0.0),
+        );
+        if clamp != Vec2::ZERO {
+            to_global.translation += clamp * to_global.scaling;
+            pan_response.mark_changed();
+        }
+
         // Set a correct global clip rect. Intersected with the parent's clip rect so a tighter
         // clip (for instance, from window collapse) isn't overridden.
         local_ui.set_clip_rect(to_global.inverse() * outer_rect.intersect(parent_ui.clip_rect()));
