@@ -21,11 +21,3 @@ panic_in_result_fn = "deny"
 panic = "deny"
 exit = "deny"
 as_conversions = "deny"
-
-
-# [patch.crates-io]
-# egui = { path = "../egui/crates/egui" }
-# epaint = { path = "../egui/crates/epaint" }
-# emath = { path = "../egui/crates/emath" }
-# egui-winit = { path = "../egui/crates/egui-winit" }
-# egui-wgpu = { path = "../egui/crates/egui-wgpu" }
