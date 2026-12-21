@@ -78,8 +78,8 @@ impl ClampedScene {
     ///
     /// Set this to `Sense::hover()` to disable panning via clicking and dragging.
     #[inline]
-    pub fn sense(mut self, sense: Sense) -> Self {
-        self.sense = sense;
+    pub fn sense(mut self, sense: impl Into<Sense>) -> Self {
+        self.sense = sense.into();
         self
     }
 
@@ -107,8 +107,8 @@ impl ClampedScene {
     ///
     /// By default, this is `DragPanButtons::all()`.
     #[inline]
-    pub fn drag_pan_buttons(mut self, flags: DragPanButtons) -> Self {
-        self.drag_pan_buttons = flags;
+    pub fn drag_pan_buttons(mut self, flags: impl Into<DragPanButtons>) -> Self {
+        self.drag_pan_buttons = flags.into();
         self
     }
 
@@ -117,8 +117,8 @@ impl ClampedScene {
     ///
     /// By default, this is `false`.
     #[inline]
-    pub fn scroll_zooms(mut self, scroll_zooms: bool) -> Self {
-        self.scroll_zooms = scroll_zooms;
+    pub fn scroll_zooms(mut self, scroll_zooms: impl Into<bool>) -> Self {
+        self.scroll_zooms = scroll_zooms.into();
         self
     }
 
