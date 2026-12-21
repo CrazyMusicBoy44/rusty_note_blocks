@@ -69,7 +69,7 @@ impl Default for ClampedScene {
 impl ClampedScene {
     #[inline]
     pub fn new() -> Self {
-        Default::default()
+        Self::default()
     }
 
     /// Specify what type of input the scene should respond to.
