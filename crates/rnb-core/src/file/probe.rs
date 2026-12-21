@@ -45,6 +45,10 @@ pub fn decode_bytes(bytes: &[u8]) -> Result<Song, DecodeError> {
     }
 }
 
+/// Saves the [`Song`] into a `Vec<u8>` of the given format if it succeeds
+///
+/// # Errors
+/// It returns an error if the chosen encoder returns an error
 pub fn save_to_bytes(song: &Song, format: FileFormat) -> Result<Vec<u8>, EncodeError> {
     match format {
         FileFormat::Rnbf => Ok(rnbf::save_to_bytes(song)?),
