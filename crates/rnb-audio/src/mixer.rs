@@ -91,7 +91,7 @@ impl SoundCache {
             sounds.push(
                 decode_audio(instrument.raw_sound.as_byte_ref())
                     .map_err(|err| {
-                        println!(
+                        eprintln!(
                             "{:?}",
                             err.context(format!("Failed to decode {}", instrument.name))
                         );

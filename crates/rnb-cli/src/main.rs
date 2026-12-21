@@ -15,7 +15,7 @@ fn main() -> Result<(), Error> {
     match cli.action {
         Action::Render { file, output_file } => {
             if let Some(p) = output_file {
-                println!("{}", p.display());
+                eprintln!("{}", p.display());
             }
             let path = file.unwrap_or_else(|| PathBuf::from("."));
             if path.is_file() {
@@ -108,7 +108,8 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
         .finalize()
         .with_context(|| "Finalizing file failed")?;
 
-    println!("Successfully wrote {}", new_file.display());
+    eprintln!("Successfully wrote:");
+    println!("{}", new_file.display());
 
     Ok(())
 }
