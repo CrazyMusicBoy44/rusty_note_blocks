@@ -39,9 +39,9 @@ impl DesktopAudio {
                 }
 
                 // 2) Deinterleave: L,R,L,R…  ->  left[], right[]
-                for (frame, chunk) in samples.chunks_exact_mut(2).enumerate() {
-                    left[frame] = chunk[0];
-                    right[frame] = chunk[1];
+                for ((l, r), &[left_sample, right_sample]) in left.iter_mut().zip(right.iter_mut()).zip(samples.as_chunks().0) {
+                    *l = left_sample;
+                    *r = right_sample;
                 }
 
                 // 3) Compress planar channels
@@ -56,9 +56,9 @@ impl DesktopAudio {
                 }
 
                 // 4) Interleave back: left[], right[] -> L,R,L,R…
-                for (frame, chunk) in samples.chunks_exact_mut(2).enumerate() {
-                    chunk[0] = left[frame];
-                    chunk[1] = right[frame];
+                for ((&l, &r), [left_sample, right_sample]) in left.iter().zip(right.iter()).zip(samples.as_chunks_mut().0) {
+                    *left_sample = l;
+                    *right_sample = r;
                 }
             })
             .ok(),
