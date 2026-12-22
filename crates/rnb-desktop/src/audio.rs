@@ -30,13 +30,6 @@ impl DesktopAudio {
                 offset = offset.saturating_add(samples.len() / 2);
 
                 let frames = samples.len() / 2;
-                if frames > left.len() {
-                    // Defensive fallback if the backend ever gives a larger block.
-                    for s in samples.iter_mut() {
-                        *s = s.clamp(-1.0, 1.0);
-                    }
-                    return;
-                }
 
                 // 2) Deinterleave: L,R,L,R…  ->  left[], right[]
                 for ((l, r), &[left_sample, right_sample]) in left.iter_mut().zip(right.iter_mut()).zip(samples.as_chunks().0) {
