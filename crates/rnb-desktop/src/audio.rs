@@ -21,18 +21,14 @@ impl DesktopAudio {
             eprintln!("Failed to initiate compressor");
         }
 
-        // Planar scratch buffers: one slice per channel.
-        // Size matches tinyaudio's requested block size.
         let mut left = vec![0.0_f32; OUTPUT_PARAMS.channel_sample_count];
         let mut right = vec![0.0_f32; OUTPUT_PARAMS.channel_sample_count];
 
         Self {
             _device: run_output_device(OUTPUT_PARAMS, move |samples| {
-                // 1) Deterministic fill – may contain f32 values > 1.0
                 mixer.fill_samples_at_offset(offset, samples);
                 offset = offset.saturating_add(samples.len() / 2);
 
-                // 2) Deinterleave: L,R,L,R…  ->  left[], right[]
                 for ((l, r), &[left_sample, right_sample]) in left
                     .iter_mut()
                     .zip(right.iter_mut())
@@ -42,19 +38,16 @@ impl DesktopAudio {
                     *r = right_sample;
                 }
 
-                // 3) Compress planar channels
                 if opt_compressor.as_mut().is_none_or(|c| {
                     c.process(&mut [left.as_mut_slice(), right.as_mut_slice()])
                         .is_err()
                 }) {
-                    // fallback: clamp original samples
                     for s in samples.iter_mut() {
                         *s = s.clamp(-1.0, 1.0);
                     }
                     return;
                 }
 
-                // 4) Interleave back: left[], right[] -> L,R,L,R…
                 for ((&l, &r), [left_sample, right_sample]) in
                     left.iter().zip(right.iter()).zip(samples.as_chunks_mut().0)
                 {
