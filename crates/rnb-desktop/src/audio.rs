@@ -16,12 +16,11 @@ impl DesktopAudio {
         config.ratio = 4.0;
         config.attack_ms = 10.0;
         config.release_ms = 100.0;
-        let mut compressor = Compressor::new(48_000, 2, config)
-            .expect("compressor init failed");
+        let mut compressor = Compressor::new(48_000, 2, config).expect("compressor init failed");
 
         // Planar scratch buffers: one slice per channel.
         // Size matches tinyaudio's requested block size.
-        let mut left  = vec![0.0_f32; OUTPUT_PARAMS.channel_sample_count];
+        let mut left = vec![0.0_f32; OUTPUT_PARAMS.channel_sample_count];
         let mut right = vec![0.0_f32; OUTPUT_PARAMS.channel_sample_count];
 
         Self {
@@ -41,15 +40,12 @@ impl DesktopAudio {
 
                 // 2) Deinterleave: L,R,L,R…  ->  left[], right[]
                 for (frame, chunk) in samples.chunks_exact_mut(2).enumerate() {
-                    left[frame]  = chunk[0];
+                    left[frame] = chunk[0];
                     right[frame] = chunk[1];
                 }
 
                 // 3) Compress planar channels
-                let mut channels: [&mut [f32]; 2] = [
-                    &mut left[..frames],
-                    &mut right[..frames],
-                ];
+                let mut channels: [&mut [f32]; 2] = [&mut left[..frames], &mut right[..frames]];
                 if compressor.process(&mut channels).is_err() {
                     // In production, avoid panicking on the audio thread.
                     // As a safe fallback, just clamp the original samples.
