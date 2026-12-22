@@ -16,7 +16,10 @@ impl DesktopAudio {
         config.ratio = 4.0;
         config.attack_ms = 10.0;
         config.release_ms = 100.0;
-        let mut compressor = Compressor::new(48_000, 2, config).expect("compressor init failed");
+        let mut opt_compressor = Compressor::new(48_000, 2, config).ok();
+        if opt_compressor.is_none() {
+            eprintln!("Failed to initiate compressor");
+        }
 
         // Planar scratch buffers: one slice per channel.
         // Size matches tinyaudio's requested block size.
@@ -36,9 +39,8 @@ impl DesktopAudio {
                 }
 
                 // 3) Compress planar channels
-                if compressor.process(&mut [left.as_mut_slice(), right.as_mut_slice()]).is_err() {
-                    // In production, avoid panicking on the audio thread.
-                    // As a safe fallback, just clamp the original samples.
+                if opt_compressor.as_mut().is_none_or(|c| c.process(&mut [left.as_mut_slice(), right.as_mut_slice()]).is_err()) {
+                    // fallback: clamp original samples
                     for s in samples.iter_mut() {
                         *s = s.clamp(-1.0, 1.0);
                     }
