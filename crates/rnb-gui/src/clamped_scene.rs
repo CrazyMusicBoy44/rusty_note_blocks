@@ -206,8 +206,8 @@ impl ClampedScene {
         // e.g. ((-1, 0), (2, 3)) is shifted to ((0, 0), (3, 3)).
         let visible_scene_rect = to_global.inverse() * outer_rect;
         let clamp = Vec2::new(
-            visible_scene_rect.min.x.min(0.0),
-            visible_scene_rect.min.y.min(0.0),
+            (visible_scene_rect.max.x - 1.0).min(0.0),
+            (visible_scene_rect.max.y - 1.0).min(0.0),
         );
         if clamp != Vec2::ZERO {
             to_global.translation += clamp * to_global.scaling;
