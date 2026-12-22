@@ -29,8 +29,6 @@ impl DesktopAudio {
                 mixer.fill_samples_at_offset(offset, samples);
                 offset = offset.saturating_add(samples.len() / 2);
 
-                let frames = samples.len() / 2;
-
                 // 2) Deinterleave: L,R,L,R…  ->  left[], right[]
                 for ((l, r), &[left_sample, right_sample]) in left.iter_mut().zip(right.iter_mut()).zip(samples.as_chunks().0) {
                     *l = left_sample;
@@ -38,8 +36,7 @@ impl DesktopAudio {
                 }
 
                 // 3) Compress planar channels
-                let mut channels: [&mut [f32]; 2] = [&mut left[..frames], &mut right[..frames]];
-                if compressor.process(&mut channels).is_err() {
+                if compressor.process(&mut [left.as_mut_slice(), right.as_mut_slice()]).is_err() {
                     // In production, avoid panicking on the audio thread.
                     // As a safe fallback, just clamp the original samples.
                     for s in samples.iter_mut() {
