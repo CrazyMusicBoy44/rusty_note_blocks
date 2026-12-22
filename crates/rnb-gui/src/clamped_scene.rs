@@ -275,7 +275,7 @@ impl ClampedScene {
                 let scroll_delta = ui
                     .ctx()
                     .input(|i| i.smooth_scroll_delta.x + i.smooth_scroll_delta.y);
-                zoom_delta += scroll_delta * scroll_zoom_speed;
+                zoom_delta = scroll_delta.mul_add(scroll_zoom_speed, zoom_delta);
             } else {
                 translation_delta = ui.ctx().input(|i| i.smooth_scroll_delta);
             }
