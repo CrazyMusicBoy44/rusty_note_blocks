@@ -33,13 +33,20 @@ impl DesktopAudio {
                 offset = offset.saturating_add(samples.len() / 2);
 
                 // 2) Deinterleave: L,R,L,R…  ->  left[], right[]
-                for ((l, r), &[left_sample, right_sample]) in left.iter_mut().zip(right.iter_mut()).zip(samples.as_chunks().0) {
+                for ((l, r), &[left_sample, right_sample]) in left
+                    .iter_mut()
+                    .zip(right.iter_mut())
+                    .zip(samples.as_chunks().0)
+                {
                     *l = left_sample;
                     *r = right_sample;
                 }
 
                 // 3) Compress planar channels
-                if opt_compressor.as_mut().is_none_or(|c| c.process(&mut [left.as_mut_slice(), right.as_mut_slice()]).is_err()) {
+                if opt_compressor.as_mut().is_none_or(|c| {
+                    c.process(&mut [left.as_mut_slice(), right.as_mut_slice()])
+                        .is_err()
+                }) {
                     // fallback: clamp original samples
                     for s in samples.iter_mut() {
                         *s = s.clamp(-1.0, 1.0);
@@ -48,7 +55,9 @@ impl DesktopAudio {
                 }
 
                 // 4) Interleave back: left[], right[] -> L,R,L,R…
-                for ((&l, &r), [left_sample, right_sample]) in left.iter().zip(right.iter()).zip(samples.as_chunks_mut().0) {
+                for ((&l, &r), [left_sample, right_sample]) in
+                    left.iter().zip(right.iter()).zip(samples.as_chunks_mut().0)
+                {
                     *left_sample = l;
                     *right_sample = r;
                 }
