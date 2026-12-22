@@ -1,5 +1,5 @@
 use egui::{
-    DragPanButtons, InnerResponse, LayerId, PointerButton, Rangef, Rect, Response, Sense, Ui, UiBuilder, Vec2, emath::{GuiRounding, Pos2, TSTransform},
+    DragPanButtons, InnerResponse, InputState, LayerId, PointerButton, Rangef, Rect, Response, Sense, Ui, UiBuilder, Vec2, emath::{GuiRounding, Pos2, TSTransform},
 };
 
 /// Creates a transformation that fits a given scene rectangle into the available screen size.
@@ -236,7 +236,7 @@ impl ClampedScene {
     /// Helper function to handle pan and zoom interactions on a response.
     #[allow(clippy::arithmetic_side_effects, clippy::float_cmp)]
     pub fn register_pan_and_zoom(&self, ui: &Ui, resp: &mut Response, to_global: &mut TSTransform) {
-        let multi_touch_active = ui.input(|i| i.multi_touch()).is_some();
+        let multi_touch_active = ui.input(InputState::multi_touch).is_some();
 
         let dragged = !multi_touch_active
             && self.drag_pan_buttons.iter().any(|button| match button {
@@ -256,7 +256,7 @@ impl ClampedScene {
         let mut zoom_delta = 1.0;
         let mut translation_delta = Vec2::ZERO;
 
-        if let Some(multi_touch) = ui.input(|i| i.multi_touch()) {
+        if let Some(multi_touch) = ui.input(InputState::multi_touch) {
             pointer_in_scene = to_global.inverse() * multi_touch.center_pos;
             zoom_delta = multi_touch.zoom_delta;
             translation_delta = multi_touch.translation_delta;
@@ -265,7 +265,7 @@ impl ClampedScene {
             && resp.contains_pointer()
         {
             pointer_in_scene = to_global.inverse() * mouse_pos;
-            zoom_delta = ui.ctx().input(|i| i.zoom_delta());
+            zoom_delta = ui.ctx().input(InputState::zoom_delta);
 
             // If scroll_zooms is set to true the scroll input will be consumed and
             // added to any zoom input. This is required to support both mouse wheel
