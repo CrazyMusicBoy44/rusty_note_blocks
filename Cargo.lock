@@ -825,6 +825,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cantrips"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "47fb8b0717dda5032196c5514a1804dbc65d737881135a418399fa12f470a92b"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "cc"
 version = "1.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3833,6 +3842,7 @@ name = "rnb-desktop"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "cantrips",
  "eframe",
  "rfd",
  "rnb-audio",
