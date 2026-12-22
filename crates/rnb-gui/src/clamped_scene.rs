@@ -7,6 +7,7 @@ use egui::{
 /// The resulting visual scene bounds can be larger, due to letterboxing.
 ///
 /// Returns the transformation from `scene` to `global` coordinates.
+#[allow(clippy::arithmetic_side_effects)]
 fn fit_to_rect_in_scene(
     rect_in_global: Rect,
     rect_in_scene: Rect,
@@ -129,6 +130,7 @@ impl ClampedScene {
     /// then it will be reset to the inner rect of the inner ui.
     ///
     /// You need to store the `scene_rect` in your state between frames.
+    #[allow(clippy::arithmetic_side_effects)]
     pub fn show<R>(
         &self,
         parent_ui: &mut Ui,
@@ -167,6 +169,7 @@ impl ClampedScene {
         ret
     }
 
+    #[allow(clippy::arithmetic_side_effects)]
     fn show_global_transform<R>(
         &self,
         parent_ui: &mut Ui,
@@ -231,6 +234,7 @@ impl ClampedScene {
     }
 
     /// Helper function to handle pan and zoom interactions on a response.
+    #[allow(clippy::arithmetic_side_effects)]
     pub fn register_pan_and_zoom(&self, ui: &Ui, resp: &mut Response, to_global: &mut TSTransform) {
         let multi_touch_active = ui.input(|i| i.multi_touch()).is_some();
 
