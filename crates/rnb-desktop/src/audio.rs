@@ -1,4 +1,7 @@
-use cantrips::compressor::{Compressor, CompressorConfig};
+use cantrips::{
+    compressor::{Compressor, CompressorConfig},
+    limiter::{Limiter, LimiterConfig},
+};
 use rnb_audio::Mixer;
 use rnb_gui::AudioSession;
 use tinyaudio::{OutputDevice, OutputDeviceParameters, run_output_device};
@@ -21,6 +24,11 @@ impl DesktopAudio {
             eprintln!("Failed to initiate compressor");
         }
 
+        let mut opt_limiter = Limiter::new(48_000, 2, LimiterConfig::SAFETY).ok();
+        if opt_limiter.is_none() {
+            eprintln!("Failed to initiate limiter, audio may clip");
+        }
+
         let mut left = vec![0.0_f32; OUTPUT_PARAMS.channel_sample_count];
         let mut right = vec![0.0_f32; OUTPUT_PARAMS.channel_sample_count];
 
@@ -38,7 +46,11 @@ impl DesktopAudio {
                     *r = right_sample;
                 }
 
-                if opt_compressor.as_mut().is_none_or(|c| {
+                opt_compressor
+                    .as_mut()
+                    .map(|c| c.process(&mut [left.as_mut_slice(), right.as_mut_slice()]));
+
+                if opt_limiter.as_mut().is_none_or(|c| {
                     c.process(&mut [left.as_mut_slice(), right.as_mut_slice()])
                         .is_err()
                 }) {
