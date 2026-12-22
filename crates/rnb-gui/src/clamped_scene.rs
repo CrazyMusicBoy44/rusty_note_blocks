@@ -234,7 +234,7 @@ impl ClampedScene {
     }
 
     /// Helper function to handle pan and zoom interactions on a response.
-    #[allow(clippy::arithmetic_side_effects)]
+    #[allow(clippy::arithmetic_side_effects, clippy::float_cmp)]
     pub fn register_pan_and_zoom(&self, ui: &Ui, resp: &mut Response, to_global: &mut TSTransform) {
         let multi_touch_active = ui.input(|i| i.multi_touch()).is_some();
 
