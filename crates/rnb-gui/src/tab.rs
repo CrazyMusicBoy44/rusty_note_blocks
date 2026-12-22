@@ -45,7 +45,7 @@ impl<P: Platform> Tab<P> {
         }
 
         if ui.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(egui::Modifiers::CTRL, egui::Key::H))) {
-            self.scene_rect = Rect::from_min_size(egui::Pos2::ZERO, self.scene_rect.size())
+            self.scene_rect = Rect::from_min_size(egui::Pos2::ZERO, self.scene_rect.size());
         }
 
         egui::CentralPanel::default().show(ui, |ui| {
