@@ -44,7 +44,9 @@ impl<P: Platform> Tab<P> {
             self.state = State::Editing;
         }
 
-        if ui.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(egui::Modifiers::CTRL, egui::Key::H))) {
+        if ui.input_mut(|i| {
+            i.consume_shortcut(&KeyboardShortcut::new(egui::Modifiers::CTRL, egui::Key::H))
+        }) {
             self.scene_rect = Rect::from_min_size(egui::Pos2::ZERO, self.scene_rect.size());
         }
 
