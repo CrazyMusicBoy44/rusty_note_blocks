@@ -44,7 +44,7 @@ fn main() -> Result<(), Error> {
             let format = opt_format.unwrap_or(Format::Rnbf);
             let output_file =
                 opt_output_file.unwrap_or_else(|| file.with_extension(format_extensions(format)));
-            convert_file_to_format(file, output_file, format)
+            convert_file_to_format(file, &output_file, format)
         }
     }
 }
@@ -123,7 +123,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
 
 fn convert_file_to_format(
     file: PathBuf,
-    output_file: PathBuf,
+    output_file: &PathBuf,
     output_format: Format,
 ) -> Result<(), Error> {
     println!("{}", file.display());
@@ -133,7 +133,7 @@ fn convert_file_to_format(
     let song = decode_bytes(&bytes).context("Decoding song failed")?;
     let saved_bytes =
         save_to_bytes(&song, output_format.into()).context("Reencoding song failed")?;
-    fs::write(&output_file, saved_bytes)
+    fs::write(output_file, saved_bytes)
         .with_context(|| format!("Failed while writing {} to disk", output_file.display()))?;
     Ok(())
 }
