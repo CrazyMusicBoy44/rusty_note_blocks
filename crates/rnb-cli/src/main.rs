@@ -73,6 +73,13 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
         })
         .collect();
 
+    let max_peak = chunks
+        .iter()
+        .flatten()
+        .map(|&s| s.abs())
+        .fold(0.0, f32::max);
+    let scalar = TARGET_PEAK / max_peak.max(TARGET_PEAK);
+
     progress_bar.finish_and_clear();
 
     let progress_bar_2 = ProgressBar::new(mixer.length_in_samples().to_u64())
@@ -93,7 +100,7 @@ fn render_file(file: &PathBuf) -> Result<(), Error> {
 
     for samples in chunks {
         for sample in samples {
-            fast_writer.write_sample(sample.to_i16_sample());
+            fast_writer.write_sample(sample.to_i16_sample_with_scalar(scalar));
         }
         progress_bar_2.inc(BUFFER_LENGTH.to_u64());
     }
@@ -139,15 +146,16 @@ const WAV_SPEC: hound::WavSpec = hound::WavSpec {
 };
 
 const BUFFER_LENGTH: usize = 1 << 11;
+const TARGET_PEAK: f32 = 0.891_250_94;
 
 trait F32SampleToI16 {
-    fn to_i16_sample(&self) -> i16;
+    fn to_i16_sample_with_scalar(&self, scalar: f32) -> i16;
 }
 
 impl F32SampleToI16 for f32 {
     #[allow(clippy::cast_possible_truncation, clippy::as_conversions)]
-    fn to_i16_sample(&self) -> i16 {
-        (*self * Self::from(i16::MAX)) as i16
+    fn to_i16_sample_with_scalar(&self, scalar: f32) -> i16 {
+        (*self * Self::from(i16::MAX) * scalar) as i16
     }
 }
 
