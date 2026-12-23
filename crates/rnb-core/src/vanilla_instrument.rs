@@ -26,16 +26,16 @@ macro_rules! include_vanilla_instrument {
 
 pub fn vanilla_instruments() -> Vec<Instrument> {
     vec![
-        include_vanilla_instrument!("Harp", 134, "harp"),
-        include_vanilla_instrument!("Bass", 110, "bass"),
-        include_vanilla_instrument!("Bass Drum", None, "bass_drum"),
+        include_vanilla_instrument!("Harp", 134, "harp2"),
+        include_vanilla_instrument!("Bass", 110, "bassattack"),
+        include_vanilla_instrument!("Bass Drum", None, "bd"),
         include_vanilla_instrument!("Snare Drum", None, "snare"),
-        include_vanilla_instrument!("Click", None, "click"),
+        include_vanilla_instrument!("Hat", None, "hat"),
         include_vanilla_instrument!("Guitar", 122, "guitar"),
         include_vanilla_instrument!("Flute", 146, "flute"),
         include_vanilla_instrument!("Bell", 158, "bell"),
-        include_vanilla_instrument!("Chime", 158, "chime"),
-        include_vanilla_instrument!("Xylophone", 158, "xylophone"),
+        include_vanilla_instrument!("Chime", 158, "icechime"),
+        include_vanilla_instrument!("Xylophone", 158, "xylobone"),
         include_vanilla_instrument!("Iron Xylophone", 134, "iron_xylophone"),
         include_vanilla_instrument!("Cow Bell", 146, "cow_bell"),
         include_vanilla_instrument!("Didgeridoo", 110, "didgeridoo"),
@@ -43,8 +43,8 @@ pub fn vanilla_instruments() -> Vec<Instrument> {
         include_vanilla_instrument!("Banjo", 134, "banjo"),
         include_vanilla_instrument!("Pling", 134, "pling"),
         include_vanilla_instrument!("Trumpet", 134, "trumpet"),
-        include_vanilla_instrument!("Exposed Trumpet", 134, "exposed_trumpet"),
-        include_vanilla_instrument!("Weathered Trumpet", 122, "weathered_trumpet"),
-        include_vanilla_instrument!("Oxidized Trumpet", 122, "oxidized_trumpet"),
+        include_vanilla_instrument!("Exposed Trumpet", 134, "trumpet_exposed"),
+        include_vanilla_instrument!("Weathered Trumpet", 122, "trumpet_weathered"),
+        include_vanilla_instrument!("Oxidized Trumpet", 122, "trumpet_oxidized"),
     ]
 }
